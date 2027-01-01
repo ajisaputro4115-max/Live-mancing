@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Mancing Empang Melingkar HD (15 Slot)</title>
+  <title>Live Mancing Empang Melingkar HD (Galatama 15 Slot)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
@@ -26,6 +26,7 @@
       border: 3px solid #1f3b5c;
       border-radius: 16px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      transition: filter 0.4s ease;
     }
 
     /* Tekstur Rumput Halus */
@@ -63,6 +64,12 @@
       box-shadow: inset 0 0 36px rgba(0,0,0,0.65), inset 0 0 8px rgba(168,240,255,0.35);
       z-index: 3;
       overflow: hidden;
+      transition: background 0.8s ease, box-shadow 0.8s ease;
+    }
+    /* Efek Event Babon Mengamuk */
+    .pond-water.event-mode {
+      background: radial-gradient(circle at 48% 45%, #e67e22 0%, #9b3d07 58%, #3e1702 100%);
+      box-shadow: inset 0 0 40px rgba(255,209,102,0.55), 0 0 28px rgba(255,159,67,0.7);
     }
 
     /* Kilau Riak Halus di Tengah Kolam */
@@ -116,10 +123,11 @@
       font-size: 9.5px; font-weight: bold; cursor: pointer;
     }
 
+    .lb-wrap { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
     .leaderboard {
       background: rgba(0,0,0,0.68);
       padding: 6px 8px; border-radius: 10px;
-      font-size: 10px; width: 148px;
+      font-size: 10px; width: 152px;
       backdrop-filter: blur(5px);
       border: 1px solid rgba(255,255,255,0.14);
     }
@@ -135,14 +143,29 @@
     }
     .lb-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 82px; }
 
+    /* Box Rekor Terberat */
+    #record-box {
+      background: rgba(74, 42, 16, 0.85);
+      border: 1px solid #ffd166;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 9px;
+      width: 152px;
+      color: #ffeaa7;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     #gift-banner {
       position: absolute;
-      top: 96px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      top: 102px; left: 50%; transform: translateX(-50%) translateY(-20px);
       background: linear-gradient(90deg, #ff9f43, #ee5253);
       border: 2px solid #fff;
       border-radius: 24px;
       padding: 5px 14px;
-      font-size: 11.5px; font-weight: bold;
+      font-size: 11px; font-weight: bold;
       white-space: nowrap;
       z-index: 35;
       opacity: 0; pointer-events: none;
@@ -150,6 +173,23 @@
       box-shadow: 0 6px 20px rgba(0,0,0,0.45);
     }
     #gift-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Badge Event Babon Mengamuk */
+    #event-badge {
+      position: absolute;
+      top: 136px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(90deg, #ff4757, #ffa502);
+      border: 1.5px solid #fff;
+      border-radius: 16px;
+      padding: 3px 12px;
+      font-size: 10.5px; font-weight: 800;
+      z-index: 34;
+      display: none;
+      animation: pulse 0.5s infinite alternate;
+      box-shadow: 0 0 16px rgba(255, 71, 87, 0.9);
+      pointer-events: none;
+      white-space: nowrap;
+    }
 
     /* Layer Karakter Pemancing Melingkari Kolam */
     #anglers-layer {
@@ -184,6 +224,12 @@
     .angler-name {
       color: #fff; font-size: 7px; font-weight: bold;
       max-width: 34px; overflow: hidden; text-overflow: ellipsis;
+    }
+    .streak-badge {
+      color: #ff9f43;
+      font-size: 7px;
+      font-weight: 800;
+      margin-left: 1px;
     }
 
     /* Avatar Duduk Bertopi Menghadap Tengah Kolam */
@@ -302,11 +348,12 @@
       opacity: 0; pointer-events: none;
       transition: all 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
       box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      min-width: 240px;
     }
     #catch-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     #catch-emoji { font-size: 42px; }
-    #catch-title { font-size: 15px; font-weight: bold; color: #ffd166; margin-top: 4px; }
-    #catch-sub { font-size: 12px; margin-top: 2px; }
+    #catch-title { font-size: 14px; font-weight: bold; color: #ffd166; margin-top: 4px; }
+    #catch-sub { font-size: 11.5px; margin-top: 2px; }
 
     .float-tap {
       position: absolute; font-size: 18px; pointer-events: none;
@@ -317,14 +364,14 @@
       100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
     }
 
-    /* Papan Tulisan Pemancingan Gratis & Info */
+    /* Papan Tulisan Pemancingan Gratis & Misi Tap Bersama */
     .info-sign {
       position: absolute;
-      bottom: 52px;
+      bottom: 48px;
       left: 50%;
       transform: translateX(-50%);
-      width: 375px;
-      background: linear-gradient(180deg, rgba(110, 66, 30, 0.92), rgba(74, 42, 16, 0.95));
+      width: 381px;
+      background: linear-gradient(180deg, rgba(110, 66, 30, 0.94), rgba(74, 42, 16, 0.96));
       border: 2px solid #d4a373;
       border-radius: 12px;
       padding: 6px 10px;
@@ -334,32 +381,56 @@
       pointer-events: none;
     }
     .info-sign .sign-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #ffd166;
       letter-spacing: 0.5px;
       text-shadow: 0 1px 3px rgba(0,0,0,0.8);
     }
     .info-sign .sign-sub {
-      font-size: 10px;
+      font-size: 9.5px;
       color: #fff;
       margin-top: 2px;
       opacity: 0.95;
     }
+    .boss-bar-wrap {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9px;
+      color: #ffeaa7;
+      font-weight: bold;
+    }
+    .boss-bar-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(0,0,0,0.55);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #ffd166;
+    }
+    #boss-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff9f43, #ff4757);
+      transition: width 0.2s ease;
+    }
 
     #sim-controls {
       position: absolute; bottom: 8px; left: 8px; right: 8px;
-      display: flex; gap: 5px; z-index: 50;
+      display: flex; gap: 4px; z-index: 50;
     }
     #sim-controls button {
-      flex: 1; padding: 7px 4px; border: none; border-radius: 8px;
-      font-size: 11px; font-weight: bold; cursor: pointer;
+      flex: 1; padding: 7px 3px; border: none; border-radius: 8px;
+      font-size: 10.5px; font-weight: bold; cursor: pointer;
       color: #fff; opacity: 0.92;
     }
     #btn-join { background: #0984e3; }
-    #btn-tap { background: #e84393; }
     #btn-strike { background: #d63031; }
+    #btn-tap { background: #e84393; }
     #btn-gift { background: #e67e22; }
+    #btn-event { background: #8e44ad; }
   </style>
 </head>
 <body>
@@ -367,7 +438,7 @@
 <div id="game-container">
   <div class="grass-decor"></div>
   <div class="pond-rim"></div>
-  <div class="pond-water">
+  <div class="pond-water" id="pond-water">
     <div class="pond-ripple"></div>
   </div>
 
@@ -380,16 +451,20 @@
       <div id="ws-debug">Event: - | Slot: 0/15</div>
       <div class="mini-btns">
         <button class="mini-btn" id="btn-sound">🔊 ON</button>
-        <button class="mini-btn" id="btn-reset">🗑️ Reset Skor</button>
+        <button class="mini-btn" id="btn-reset">🗑️ Reset</button>
       </div>
     </div>
-    <div class="leaderboard">
-      <h4>TOP PEMANCING</h4>
-      <div id="lb-list"><div style="opacity:0.7">Belum ada data</div></div>
+    <div class="lb-wrap">
+      <div class="leaderboard">
+        <h4>TOP PEMANCING</h4>
+        <div id="lb-list"><div style="opacity:0.7">Belum ada data</div></div>
+      </div>
+      <div id="record-box">👑 Rekor: Belum ada</div>
     </div>
   </div>
 
   <div id="gift-banner">🎉 Ada ikan spesial muncul!</div>
+  <div id="event-badge">🔥 BABON MENGAMUK! POIN 2X (25d)</div>
 
   <canvas id="game-canvas" width="405" height="720"></canvas>
   <div id="anglers-layer"></div>
@@ -411,14 +486,20 @@
 
   <div class="info-sign">
     <div class="sign-title">🎣 PEMANCINGAN GRATIS 🎣</div>
-    <div class="sign-sub">💬 Komen: Ikut Mancing &nbsp;|&nbsp; ❤️ Tap-Tap: Tarik Ikan &nbsp;|&nbsp; 🎁 Gift: Ikan Spesial</div>
+    <div class="sign-sub">💬 Komen: Ikut Mancing &nbsp;|&nbsp; ❤️ Tap: Tarik &nbsp;|&nbsp; 🎁 Gift: Ikan Spesial</div>
+    <div class="boss-bar-wrap">
+      <span>🐉 NAGA:</span>
+      <div class="boss-bar-track"><div id="boss-bar-fill"></div></div>
+      <span id="boss-tap-text">0/500</span>
+    </div>
   </div>
 
   <div id="sim-controls">
     <button id="btn-join">+ Join</button>
     <button id="btn-strike">Strike</button>
     <button id="btn-tap">🎣 Tarik</button>
-    <button id="btn-gift">🎁 Spesial</button>
+    <button id="btn-gift">🎁 Gift</button>
+    <button id="btn-event">🔥 Event</button>
   </div>
 </div>
 
@@ -433,7 +514,12 @@
   const strikeUserEl = document.getElementById('strike-user');
   const catchToast = document.getElementById('catch-toast');
   const giftBanner = document.getElementById('gift-banner');
+  const eventBadge = document.getElementById('event-badge');
+  const pondWater = document.getElementById('pond-water');
   const lbList = document.getElementById('lb-list');
+  const recordBox = document.getElementById('record-box');
+  const bossBarFill = document.getElementById('boss-bar-fill');
+  const bossTapText = document.getElementById('boss-tap-text');
   const btnSound = document.getElementById('btn-sound');
   const btnReset = document.getElementById('btn-reset');
   const wsDebug = document.getElementById('ws-debug');
@@ -479,18 +565,38 @@
     };
   });
 
-  // --- LOCALSTORAGE LEADERBOARD ---
+  // --- LOCALSTORAGE LEADERBOARD & REKOR TERBERAT ---
   const STORAGE_KEY = 'mancing_saung_scores_v1';
+  const RECORD_KEY = 'mancing_saung_record_v1';
   let scoreDB = {};
+  let heaviestRecord = null; // { name, fishName, weight }
 
   function loadScores() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) scoreDB = JSON.parse(saved);
-    } catch (e) { scoreDB = {}; }
+      const savedRec = localStorage.getItem(RECORD_KEY);
+      if (savedRec) heaviestRecord = JSON.parse(savedRec);
+    } catch (e) { scoreDB = {}; heaviestRecord = null; }
   }
   function saveScores() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(scoreDB)); } catch (e) {}
+  }
+  function updateRecordUI() {
+    if (!heaviestRecord) {
+      recordBox.textContent = '👑 Rekor: Belum ada';
+    } else {
+      recordBox.textContent = `👑 ${heaviestRecord.name}: ${heaviestRecord.fishName} ${heaviestRecord.weight}kg`;
+    }
+  }
+  function checkAndSaveRecord(name, fishName, weight) {
+    if (!heaviestRecord || weight > heaviestRecord.weight) {
+      heaviestRecord = { name, fishName, weight };
+      try { localStorage.setItem(RECORD_KEY, JSON.stringify(heaviestRecord)); } catch (e) {}
+      updateRecordUI();
+      return true;
+    }
+    return false;
   }
   function recordScore(name, addPts, avatarUrl = '') {
     const key = name.toLowerCase();
@@ -502,8 +608,9 @@
     updateLeaderboard();
   }
   loadScores();
+  updateRecordUI();
 
-  // --- ENGINE AUDIO (WEB AUDIO API) ---
+  // --- ENGINE AUDIO (WEB AUDIO API + SPLASH & SORAK) ---
   let soundEnabled = true;
   let audioCtx = null;
 
@@ -526,10 +633,36 @@
     osc.start();
     osc.stop(audioCtx.currentTime + duration);
   }
+  function playNoiseBurst(duration, freq = 900, vol = 0.08) {
+    if (!soundEnabled) return;
+    initAudio();
+    const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = freq;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start();
+  }
   const SFX = {
     join() { playTone(420, 'sine', 0.12, 0.08, 680); },
     tap() { playTone(580 + Math.random() * 140, 'triangle', 0.06, 0.07, 820); },
+    splash() { playNoiseBurst(0.28, 700, 0.11); },
+    cheer() {
+      [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.2, 0.1), i * 60));
+      setTimeout(() => playNoiseBurst(0.35, 1600, 0.07), 120);
+    },
     strike(isLegendary = false) {
+      SFX.splash();
       if (isLegendary) {
         [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'sawtooth', 0.18, 0.09), i * 80));
       } else {
@@ -619,10 +752,14 @@
 
   btnReset.addEventListener('click', () => {
     scoreDB = {};
+    heaviestRecord = null;
     saveScores();
-    anglers.forEach(a => a.score = 0);
+    try { localStorage.removeItem(RECORD_KEY); } catch (e) {}
+    anglers.forEach(a => { a.score = 0; a.streak = 0; });
     updateLeaderboard();
-    showGiftBanner('🗑️ Leaderboard direset!');
+    updateRecordUI();
+    renderAnglers();
+    showGiftBanner('🗑️ Skor & Rekor direset!');
   });
 
   // --- DATA IKAN (VARIATIF + SEPATU BUTUT) ---
@@ -650,10 +787,84 @@
     legend: { name: 'Naga Air', emoji: '🐉', pts: 500, target: 38 }
   };
 
+  // --- GENERATOR BERAT TIMBANGAN (KG) ---
+  function getFishWeight(fish, isEvent = false) {
+    if (fish.pts < 0) return null;
+    let min = 0.5, max = 2.5;
+    if (fish.pts >= 150) { min = 4.0; max = 12.5; }
+    else if (fish.pts >= 80) { min = 2.5; max = 7.8; }
+    else if (fish.pts >= 40) { min = 1.5; max = 4.5; }
+    else if (fish.pts >= 20) { min = 0.8; max = 3.2; }
+    if (isEvent) {
+      min *= 1.45;
+      max *= 1.55;
+    }
+    const w = (min + Math.random() * (max - min)).toFixed(2);
+    return parseFloat(w);
+  }
+
   let anglers = [];
   let activeStrike = null;
   let waveOffset = 0;
   let lastEventLabel = '-';
+
+  // --- EVENT BABON MENGAMUK (2X POIN) ---
+  let eventActive = false;
+  let eventTimeLeft = 0;
+  let eventTimerId = null;
+
+  function triggerBabonEvent(durationSec = 25) {
+    if (eventActive) return;
+    eventActive = true;
+    eventTimeLeft = durationSec;
+    pondWater.classList.add('event-mode');
+    eventBadge.style.display = 'block';
+    eventBadge.textContent = `🔥 BABON MENGAMUK! POIN 2X (${eventTimeLeft}d)`;
+    SFX.cheer();
+    speakText('Perhatian! Event babon mengamuk aktif! Semua poin dua kali lipat!');
+
+    clearInterval(eventTimerId);
+    eventTimerId = setInterval(() => {
+      eventTimeLeft -= 1;
+      eventBadge.textContent = `🔥 BABON MENGAMUK! POIN 2X (${eventTimeLeft}d)`;
+      if (eventTimeLeft <= 0) {
+        clearInterval(eventTimerId);
+        eventActive = false;
+        pondWater.classList.remove('event-mode');
+        eventBadge.style.display = 'none';
+      }
+    }, 1000);
+  }
+
+  // Event otomatis tiap 3 menit
+  setInterval(() => {
+    if (!eventActive && anglers.length > 0) triggerBabonEvent(25);
+  }, 180000);
+
+  // --- MISI TAP BERSAMA (500 TAP -> NAGA AIR) ---
+  const BOSS_TAP_TARGET = 500;
+  let bossTapProgress = 0;
+
+  function updateBossBar() {
+    const pct = Math.min(100, (bossTapProgress / BOSS_TAP_TARGET) * 100);
+    bossBarFill.style.width = pct + '%';
+    bossTapText.textContent = `${bossTapProgress}/${BOSS_TAP_TARGET}`;
+  }
+  function addBossTap(amount = 1) {
+    bossTapProgress += amount;
+    if (bossTapProgress >= BOSS_TAP_TARGET) {
+      bossTapProgress = 0;
+      updateBossBar();
+      showGiftBanner('🐉 TARGET TERCAPAI! NAGA AIR MUNCUL!');
+      speakText('Target tap tercapai! Naga air muncul di empang!');
+      if (anglers.length > 0 && !activeStrike) {
+        const chosen = anglers[Math.floor(Math.random() * anglers.length)];
+        triggerStrike(chosen, GIFT_FISH.legend, true);
+      }
+      return;
+    }
+    updateBossBar();
+  }
 
   // --- 32 IKAN BERENANG DI KOLAM ---
   const bgFishes = Array.from({ length: 32 }, () => ({
@@ -696,6 +907,7 @@
     const newAngler = {
       name: cleanName,
       score: savedData ? savedData.score : 0,
+      streak: 0,
       slotIndex,
       avatarUrl: avatarUrl || (savedData ? savedData.avatarUrl : ''),
       shirtColor: SHIRT_COLORS[Math.floor(Math.random() * SHIRT_COLORS.length)]
@@ -722,11 +934,13 @@
       const pfpHtml = a.avatarUrl
         ? `<img class="tag-pfp" src="${a.avatarUrl}" alt="${initial}" onerror="this.style.display='none';" />`
         : `<div class="tag-pfp" style="background:${a.shirtColor}">${initial}</div>`;
+      const streakHtml = a.streak >= 2 ? `<span class="streak-badge">🔥${a.streak}</span>` : '';
 
       div.innerHTML = `
         <div class="angler-tag">
           ${pfpHtml}
           <span class="angler-name">${a.name}</span>
+          ${streakHtml}
         </div>
         <div class="char-side">
           <div class="hat-top"></div>
@@ -767,7 +981,15 @@
   function triggerStrike(specificAngler = null, customFish = null, isLegendary = false) {
     if (activeStrike || anglers.length === 0) return;
     const angler = specificAngler || anglers[Math.floor(Math.random() * anglers.length)];
-    const fish = customFish || FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
+    let fish = customFish;
+    if (!fish) {
+      if (eventActive) {
+        const bigPool = FISH_TYPES.filter(f => f.pts >= 35);
+        fish = bigPool[Math.floor(Math.random() * bigPool.length)];
+      } else {
+        fish = FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
+      }
+    }
 
     activeStrike = {
       angler,
@@ -844,6 +1066,8 @@
       SFX.tap();
       lastTapSfx = now;
     }
+    addBossTap(Math.max(1, count));
+
     if (!activeStrike) return;
     if (now - activeStrike.startedAt < 1200) return;
     const boosted = Math.max(1, count);
@@ -863,18 +1087,51 @@
     clearInterval(activeStrike.timerId);
     const { angler, fish } = activeStrike;
     if (success) {
-      angler.score = Math.max(0, angler.score + fish.pts);
-      recordScore(angler.name, fish.pts, angler.avatarUrl);
       if (fish.pts < 0) {
+        angler.streak = 0;
+        angler.score = Math.max(0, angler.score + fish.pts);
+        recordScore(angler.name, fish.pts, angler.avatarUrl);
         SFX.lose();
         speakText(`Waduh, ${angler.name} dapat ${fish.name}!`);
         showToast(fish.emoji, `ZONK! ${fish.pts} POIN`, `${angler.name} malah dapat ${fish.name}`);
       } else {
-        SFX.win();
-        speakText(`Mantap! ${angler.name} dapat ${fish.name}!`);
-        showToast(fish.emoji, `BERHASIL! +${fish.pts} POIN`, `${angler.name} dapat ${fish.name}!`);
+        angler.streak = (angler.streak || 0) + 1;
+        const weight = getFishWeight(fish, eventActive);
+        const bonusBerat = Math.round(weight * 5);
+        const bonusStreak = angler.streak >= 2 ? angler.streak * 5 : 0;
+        let totalPts = fish.pts + bonusBerat + bonusStreak;
+        if (eventActive) totalPts *= 2;
+
+        const isBabon = weight >= 3.0;
+        const isNewRecord = checkAndSaveRecord(angler.name, fish.name, weight);
+        const labelBerat = isBabon ? `${weight} kg (BABON!)` : `${weight} kg`;
+        const streakLabel = angler.streak >= 2 ? ` | 🔥x${angler.streak}` : '';
+
+        angler.score = Math.max(0, angler.score + totalPts);
+        recordScore(angler.name, totalPts, angler.avatarUrl);
+
+        if (isBabon || isNewRecord) {
+          SFX.cheer();
+          for (let i = 0; i < 8; i++) setTimeout(() => spawnFloatingIcon('🎉'), i * 80);
+        } else {
+          SFX.win();
+        }
+
+        speakText(
+          isNewRecord
+            ? `Rekor baru! ${angler.name} dapat ${fish.name} berat ${weight} kilo!`
+            : isBabon
+              ? `Gila! ${angler.name} dapat ${fish.name} babon, berat ${weight} kilo!`
+              : `Mantap! ${angler.name} dapat ${fish.name}, berat ${weight} kilo!`
+        );
+        showToast(
+          fish.emoji,
+          `⚖️ ${labelBerat} | +${totalPts} POIN`,
+          `${angler.name} dapat ${fish.name}${streakLabel}${isNewRecord ? ' (REKOR!)' : ''}`
+        );
       }
     } else {
+      angler.streak = 0;
       SFX.lose();
       speakText(`Yah, ikannya lepas dari ${angler.name}`);
       showToast('💨', 'TALI PUTUS!', `${fish.name} lepas dari ${angler.name}`);
@@ -889,7 +1146,7 @@
     document.getElementById('catch-title').textContent = title;
     document.getElementById('catch-sub').textContent = sub;
     catchToast.classList.add('show');
-    setTimeout(() => catchToast.classList.remove('show'), 2200);
+    setTimeout(() => catchToast.classList.remove('show'), 2500);
   }
 
   function spawnFloatingIcon(icon) {
@@ -1050,11 +1307,15 @@
     const user = anglers.length > 0 ? anglers[Math.floor(Math.random() * anglers.length)].name : 'Pemain';
     handleGift(user, g.name, g.coins);
   });
+  document.getElementById('btn-event').addEventListener('click', () => triggerBabonEvent(25));
 
   ['Budi', 'Siti', 'Rizky', 'Ayu', 'Doni', 'Wulan', 'Eko', 'Nina'].forEach(n => {
     addOrFocusAngler(n, `https://api.dicebear.com/7.x/avataaars/svg?seed=${n}`, false);
   });
   updateLeaderboard();
+  updateBossBar();
 </script>
 </body>
 </html>
+
+    
