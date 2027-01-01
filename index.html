@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Mancing Saung Empang</title>
+  <title>Live Mancing Saung Empang HD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
@@ -14,33 +14,38 @@
       min-height: 100vh;
       overflow: hidden;
       color: white;
+      -webkit-font-smoothing: antialiased;
     }
 
     #game-container {
       position: relative;
       width: 405px;
       height: 720px;
-      background: linear-gradient(180deg, #4facfe 0%, #9be2fe 36%, #6fb35b 36.5%, #3d7a35 45%, #165e6b 45.5%, #0c3d4a 75%, #07222b 100%);
+      background: linear-gradient(180deg, #3b9dff 0%, #8be0ff 35%, #66ad52 36.2%, #2f6928 45%, #125663 45.5%, #093542 75%, #051c24 100%);
       overflow: hidden;
       border: 3px solid #1f3b5c;
       border-radius: 16px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     }
 
-    /* Awan */
+    /* Awan halus */
     .cloud {
-      position: absolute; background: rgba(255,255,255,0.82); border-radius: 50px; z-index: 1;
+      position: absolute;
+      background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(235,248,255,0.75));
+      border-radius: 50px;
+      z-index: 1;
+      filter: blur(0.4px);
     }
-    .cloud.c1 { width: 80px; height: 22px; top: 95px; left: 40px; }
-    .cloud.c2 { width: 100px; height: 26px; top: 120px; right: 50px; }
+    .cloud.c1 { width: 84px; height: 22px; top: 94px; left: 38px; }
+    .cloud.c2 { width: 106px; height: 26px; top: 120px; right: 44px; }
 
-    /* Bukit / Pepohonan */
+    /* Bukit / Pepohonan lebih halus */
     .hills {
       position: absolute;
-      top: 235px; left: -20px; right: -20px; height: 95px;
-      background: radial-gradient(circle at 20% 100%, #2e6b27 0%, #2e6b27 42%, transparent 43%),
-                  radial-gradient(circle at 52% 100%, #3a8230 0%, #3a8230 48%, transparent 49%),
-                  radial-gradient(circle at 85% 100%, #295e22 0%, #295e22 44%, transparent 45%);
+      top: 232px; left: -20px; right: -20px; height: 98px;
+      background: radial-gradient(circle at 20% 100%, #275e21 0%, #275e21 42%, transparent 43%),
+                  radial-gradient(circle at 52% 100%, #34782b 0%, #34782b 48%, transparent 49%),
+                  radial-gradient(circle at 85% 100%, #22541d 0%, #22541d 44%, transparent 45%);
       z-index: 1;
     }
 
@@ -59,9 +64,9 @@
     .saung-roof {
       position: absolute;
       top: 0; left: 0; right: 0; height: 42px;
-      background: linear-gradient(180deg, #8d4b26 0%, #5c2e14 100%);
+      background: repeating-linear-gradient(90deg, #8d4b26 0px, #8d4b26 10px, #733a1b 10px, #733a1b 12px);
       border-bottom: 5px solid #3d1c0a;
-      box-shadow: 0 6px 10px rgba(0,0,0,0.4);
+      box-shadow: 0 8px 14px rgba(0,0,0,0.45);
     }
     .saung.left .saung-roof {
       clip-path: polygon(0 0, 78% 0, 100% 100%, 0 100%);
@@ -73,9 +78,10 @@
     }
 
     .saung-pillar {
-      position: absolute; top: 40px; width: 9px; height: 115px;
-      background: linear-gradient(90deg, #a47551, #6f4e37);
+      position: absolute; top: 40px; width: 10px; height: 115px;
+      background: linear-gradient(90deg, #b88760, #6f4e37, #4a3222);
       border-radius: 2px;
+      box-shadow: 2px 0 6px rgba(0,0,0,0.35);
     }
     .saung.left .saung-pillar.p1 { left: 16px; }
     .saung.left .saung-pillar.p2 { right: 16px; }
@@ -85,15 +91,16 @@
     .saung-deck {
       position: absolute;
       bottom: 0; left: 0; right: 0; height: 22px;
-      background: repeating-linear-gradient(90deg, #8b5a2b 0px, #8b5a2b 18px, #5c3a1e 18px, #5c3a1e 20px);
-      border-top: 4px solid #a6713d;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      background: repeating-linear-gradient(90deg, #946131 0px, #946131 18px, #523217 18px, #523217 20px);
+      border-top: 4px solid #b8814a;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.55);
     }
 
+    /* Kilau permukaan air empang */
     .water-surface {
       position: absolute;
-      top: 328px; left: 0; right: 0; height: 6px;
-      background: rgba(168, 240, 255, 0.55);
+      top: 328px; left: 0; right: 0; height: 5px;
+      background: linear-gradient(90deg, rgba(168,240,255,0.25), rgba(215,248,255,0.75), rgba(168,240,255,0.25));
       z-index: 4;
     }
 
@@ -106,18 +113,19 @@
     }
     .status-wrap { display: flex; flex-direction: column; gap: 4px; pointer-events: auto; }
     .status-badge {
-      background: rgba(0,0,0,0.62);
+      background: rgba(0,0,0,0.65);
       padding: 5px 10px; border-radius: 20px;
       font-size: 11px; font-weight: bold;
       display: flex; align-items: center; gap: 6px;
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255,255,255,0.12);
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff4757; }
     .dot.connected { background: #2ed573; box-shadow: 0 0 8px #2ed573; }
 
     #ws-debug {
       font-size: 9.5px;
-      background: rgba(0,0,0,0.6);
+      background: rgba(0,0,0,0.62);
       padding: 2px 8px;
       border-radius: 10px;
       color: #ffd166;
@@ -126,17 +134,18 @@
 
     .mini-btns { display: flex; gap: 4px; }
     .mini-btn {
-      background: rgba(0,0,0,0.62);
+      background: rgba(0,0,0,0.65);
       color: #fff; border: 1px solid rgba(255,255,255,0.25);
       padding: 3px 7px; border-radius: 12px;
       font-size: 9.5px; font-weight: bold; cursor: pointer;
     }
 
     .leaderboard {
-      background: rgba(0,0,0,0.62);
+      background: rgba(0,0,0,0.65);
       padding: 6px 8px; border-radius: 10px;
       font-size: 10px; width: 148px;
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255,255,255,0.12);
     }
     .leaderboard h4 { margin-bottom: 3px; color: #ffd166; font-size: 10px; }
     .lb-item {
@@ -178,14 +187,13 @@
       display: flex; flex-direction: column; align-items: center;
     }
 
-    /* Tag nama + foto profil kecil bulat di sampingnya */
     .angler-tag {
       display: flex; align-items: center; gap: 3px;
-      background: rgba(0,0,0,0.8);
+      background: rgba(0,0,0,0.82);
       padding: 1.5px 5px 1.5px 2px;
       border-radius: 10px;
       margin-bottom: 3px;
-      border: 1px solid rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.22);
       white-space: nowrap;
     }
     .tag-pfp {
@@ -201,10 +209,11 @@
       max-width: 38px; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* Karakter Orang Duduk Tampak Samping (CSS murni) */
+    /* Karakter Orang Duduk Tampak Samping (CSS murni + bayangan halus) */
     .char-side {
       position: relative;
       width: 30px; height: 44px;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));
     }
     .angler.face-left .char-side {
       transform: scaleX(-1);
@@ -213,34 +222,36 @@
     .hat-brim {
       position: absolute; top: 5px; left: 5px;
       width: 24px; height: 4px;
-      background: #d4a373; border-radius: 3px;
+      background: linear-gradient(180deg, #e0b284, #b58355);
+      border-radius: 3px;
       z-index: 4;
     }
     .hat-top {
       position: absolute; top: 0px; left: 9px;
       width: 14px; height: 6px;
-      background: #bc8a5f; border-radius: 5px 5px 0 0;
+      background: linear-gradient(180deg, #c99768, #9c6f44);
+      border-radius: 5px 5px 0 0;
       z-index: 4;
     }
     .char-head {
       position: absolute; top: 7px; left: 10px;
       width: 13px; height: 13px;
-      background: #f1c27d;
+      background: radial-gradient(circle at 35% 35%, #ffdbb0, #e0ab6c);
       border-radius: 50%;
-      border: 1px solid rgba(0,0,0,0.25);
+      border: 1px solid rgba(0,0,0,0.22);
       z-index: 3;
     }
     .char-torso {
       position: absolute; top: 19px; left: 7px;
       width: 15px; height: 17px;
       border-radius: 5px 5px 2px 2px;
-      border: 1px solid rgba(0,0,0,0.3);
+      border: 1px solid rgba(0,0,0,0.28);
       z-index: 2;
     }
     .char-arm {
       position: absolute; top: 22px; left: 14px;
       width: 14px; height: 5px;
-      background: #f1c27d;
+      background: #ecc08b;
       border-radius: 4px;
       transform: rotate(12deg);
       z-index: 3;
@@ -281,7 +292,7 @@
     }
 
     canvas#game-canvas {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      position: absolute; top: 0; left: 0; width: 405px; height: 720px;
       z-index: 5; pointer-events: none;
     }
 
@@ -296,10 +307,10 @@
       text-align: center;
       z-index: 25;
       display: none;
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
       transform: translate(-50%, -100%);
       pointer-events: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.6);
     }
     #strike-panel.legendary {
       border-color: #ff9f43;
@@ -447,9 +458,25 @@
   const btnReset = document.getElementById('btn-reset');
   const wsDebug = document.getElementById('ws-debug');
 
+  // --- FIX HD / ANTI-BURIK UNTUK CANVAS ---
+  const GAME_W = 405;
+  const GAME_H = 720;
+  function setupHDCanvas() {
+    const dpr = Math.max(window.devicePixelRatio || 1, 2); // Minimal 2x tajam (HD)
+    canvas.width = GAME_W * dpr;
+    canvas.height = GAME_H * dpr;
+    canvas.style.width = GAME_W + 'px';
+    canvas.style.height = GAME_H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+  }
+  setupHDCanvas();
+  window.addEventListener('resize', setupHDCanvas);
+
   const SHIRT_COLORS = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22'];
 
-  // --- 8 SLOT SELANG-SELING KIRI & KANAN AGAR SEIMBANG ---
+  // --- 8 SLOT SELANG-SELING KIRI & KANAN ---
   const SLOTS = [
     { x: 92,  y: 342, side: 'left',  bobX: 175, bobY: 375 },
     { x: 313, y: 342, side: 'right', bobX: 230, bobY: 385 },
@@ -847,7 +874,7 @@
   }, 11000);
 
   function drawLoop() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, GAME_W, GAME_H);
     waveOffset += 0.04;
 
     bgFishes.forEach(f => {
@@ -857,7 +884,7 @@
       ctx.font = `${f.size}px Arial`;
       ctx.translate(f.x, f.y + Math.sin(waveOffset + f.x * 0.03) * 4);
       if (f.vx > 0) ctx.scale(-1, 1);
-      ctx.globalAlpha = 0.72;
+      ctx.globalAlpha = 0.78;
       ctx.fillText(f.emoji, 0, 0);
       ctx.restore();
     });
@@ -878,13 +905,14 @@
 
       ctx.strokeStyle = '#d35400';
       ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(handX, handY);
       ctx.quadraticCurveTo(handX + dir * 28, handY - 36, tipX, tipY);
       ctx.stroke();
 
-      ctx.strokeStyle = isPulling ? '#ff4757' : 'rgba(255,255,255,0.8)';
-      ctx.lineWidth = isPulling ? 1.8 : 1;
+      ctx.strokeStyle = isPulling ? '#ff4757' : 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = isPulling ? 1.8 : 1.1;
       ctx.beginPath();
       ctx.moveTo(tipX, tipY);
       ctx.lineTo(bobX, bobY);
@@ -981,7 +1009,6 @@
     handleGift(user, g.name, g.coins);
   });
 
-  // Tampilan awal: 2 pemancing di saung kiri & 2 di saung kanan
   ['Budi', 'Siti', 'Rizky', 'Ayu'].forEach(n => {
     addOrFocusAngler(n, `https://api.dicebear.com/7.x/avataaars/svg?seed=${n}`, false);
   });
