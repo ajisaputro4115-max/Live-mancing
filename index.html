@@ -1088,7 +1088,7 @@
   }
 
   let lastTapSfx = 0;
-  function addTap(count = 1) {
+  function addTap(count = 1, tapperName = null) {
     const now = Date.now();
     if (now - lastTapSfx > 120) {
       spawnFloatingIcon(['🎣','✨','💧','🐟'][Math.floor(Math.random() * 4)]);
@@ -1098,7 +1098,15 @@
     addBossTap(Math.max(1, count));
 
     if (!activeStrike) return;
-    if (now - activeStrike.startedAt < 1200) return;
+    // Jeda diperpendek jadi 0.2 detik agar tap awal langsung terbaca
+    if (now - activeStrike.startedAt < 200) return;
+
+    // Hanya pemilik tarikan yang bisa menaikkan bar
+    if (tapperName) {
+      const cleanTapper = tapperName.slice(0, 7).toLowerCase();
+      if (cleanTapper !== activeStrike.angler.name.toLowerCase()) return;
+    }
+
     const boosted = Math.max(1, count);
     activeStrike.taps += boosted;
     updateStrikeUI();
@@ -1285,11 +1293,16 @@
           }
           if (ev === 'chat' || ev === 'comment') {
             addOrFocusAngler(user, avatarUrl);
-            if (activeStrike) addTap(2);
+            if (activeStrike) addTap(2, user);
           }
-          if (ev.includes('like') || Number(data.likeCount) > 0 || Number(data.likes) > 0) {
+          if (
+            ev.includes('like') ||
+            Number(data.likeCount) > 0 ||
+            Number(data.likes) > 0 ||
+            Number(data.totalLikeCount) > 0
+          ) {
             const count = Number(data.likeCount) || Number(data.likes) || 1;
-            addTap(Math.max(1, count));
+            addTap(Math.max(1, count), user);
           }
           if (ev === 'gift') {
             const coinTotal = (data.diamondCount || 1) * (data.repeatCount || 1);
