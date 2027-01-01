@@ -750,23 +750,34 @@ function addTap(count = 1) {
         wsDot.classList.add('connected');
         wsText.textContent = 'TikFinity Terhubung';
       };
-      ws.onmessage = (event) => {
+      // Tambahkan teks debug kecil di samping/bawah status badge jika belum ada
+let debugEl = document.getElementById('ws-debug');
+if (!debugEl) {
+  debugEl = document.createElement('div');
+  debugEl.id = 'ws-debug';
+  debugEl.style.cssText = 'font-size:10px;background:rgba(0,0,0,0.6);padding:2px 8px;border-radius:10px;color:#ffd166;';
+  debugEl.textContent = 'Event: -';
+  document.querySelector('.status-wrap')?.appendChild(debugEl);
+}
+ws.onmessage = (event) => {
   try {
     const msg = JSON.parse(event.data);
     const data = msg.data || msg || {};
+    const ev = (msg.event || msg.type || '').toLowerCase();
     const user = data.nickname || data.uniqueId || 'Pemancing';
     const avatarUrl = data.profilePictureUrl || '';
-    const ev = (msg.event || msg.type || '').toLowerCase();
+
+    // Tampilkan event terakhir yang masuk ke game
+    if (ev) debugEl.textContent = `Event: ${ev}` + (data.likeCount ? ` (${data.likeCount})` : '');
 
     if (ev === 'member') {
       addOrFocusAngler(user, avatarUrl);
     }
     if (ev === 'chat' || ev === 'comment') {
       addOrFocusAngler(user, avatarUrl);
-      // Komentar penonton juga bantu tarik ikan kalau sedang strike
       if (activeStrike) addTap(2);
     }
-    if (ev === 'like' || data.likeCount !== undefined) {
+    if (ev.includes('like') || Number(data.likeCount) > 0 || Number(data.likes) > 0) {
       const count = Number(data.likeCount) || Number(data.likes) || 1;
       addTap(Math.max(1, count));
     }
@@ -777,6 +788,7 @@ function addTap(count = 1) {
     }
   } catch (e) {}
 };
+
       ws.onclose = () => {
         wsDot.classList.remove('connected');
         wsText.textContent = 'Mode Simulasi';
