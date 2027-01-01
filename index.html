@@ -665,36 +665,74 @@
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start();
-    osc.stop(audioCtx.currentTime + duration);
-  }
-  function playNoiseBurst(duration, freq = 900, vol = 0.08) {
+    osc.stop(audioCtx.
+             
+    // Pastikan audio terbuka otomatis saat layar diklik pertama kali
+  window.addEventListener('pointerdown', () => initAudio(), { once: true });
+
+  function playNoiseBurst(duration, freq = 800, vol = 0.32, q = 0.8) {
     if (!soundEnabled) return;
     initAudio();
     const bufferSize = Math.floor(audioCtx.sampleRate * duration);
     const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
     const noise = audioCtx.createBufferSource();
     noise.buffer = buffer;
+
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'bandpass';
     filter.frequency.value = freq;
+    filter.Q.value = q;
+
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(vol, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
     noise.connect(filter);
     filter.connect(gain);
     gain.connect(audioCtx.destination);
     noise.start();
   }
+
   const SFX = {
-    join() { playTone(420, 'sine', 0.12, 0.08, 680); },
-    tap() { playTone(580 + Math.random() * 140, 'triangle', 0.06, 0.07, 820); },
-    splash() { playNoiseBurst(0.28, 700, 0.11); },
-    cheer() {
-      [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.2, 0.1), i * 60));
-      setTimeout(() => playNoiseBurst(0.35, 1600, 0.07), 120);
+    join() { playTone(420, 'sine', 0.12, 0.12, 680); },
+    tap() { playTone(580 + Math.random() * 140, 'triangle', 0.06, 0.1, 820); },
+    // Cipratan air lebih tebal & jelas
+    splash() {
+      playNoiseBurst(0.35, 650, 0.38, 0.7);
+      setTimeout(() => playNoiseBurst(0.28, 1200, 0.25, 1.0), 80);
     },
+    // Sorak & tepuk tangan lebih meriah
+    cheer() {
+      [523, 659, 784, 1046, 1318].forEach((f, i) =>
+        setTimeout(() => playTone(f, 'triangle', 0.24, 0.16), i * 55)
+      );
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => playNoiseBurst(0.14, 1400 + Math.random() * 600, 0.28, 1.2), i * 75);
+      }
+    },
+    strike(isLegendary = false) {
+      SFX.splash();
+      if (isLegendary) {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'sawtooth', 0.18, 0.12), i * 80));
+      } else {
+        playTone(320, 'square', 0.12, 0.1, 520);
+        setTimeout(() => playTone(440, 'square', 0.16, 0.1, 660), 110);
+      }
+    },
+    gift() {
+      [660, 880, 1100].forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.18, 0.15), i * 70));
+    },
+    win() {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.22, 0.16), i * 95));
+    },
+    lose() {
+      playTone(320, 'sawtooth', 0.22, 0.12, 180);
+      setTimeout(() => playTone(200, 'sawtooth', 0.3, 0.12, 110), 180);
+    }
+  };
     strike(isLegendary = false) {
       SFX.splash();
       if (isLegendary) {
