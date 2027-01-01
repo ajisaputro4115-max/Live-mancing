@@ -26,8 +26,50 @@
       border: 3px solid #1f3b5c;
       border-radius: 16px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-      transition: filter 0.4s ease;
+      transition: background 1.2s ease, filter 0.8s ease;
     }
+
+    /* Tema Cuaca & Waktu */
+    #game-container.weather-sore {
+      background: radial-gradient(circle at 50% 56%, #7d5b32 0%, #4d351a 58%, #26180a 100%);
+    }
+    #game-container.weather-malam {
+      background: radial-gradient(circle at 50% 56%, #18322e 0%, #0e1e1c 58%, #070f14 100%);
+    }
+    #game-container.weather-hujan {
+      background: radial-gradient(circle at 50% 56%, #2c4a3e 0%, #1a2e28 58%, #0d1a1a 100%);
+    }
+
+    /* Overlay Hujan */
+    #rain-layer {
+      position: absolute; inset: 0;
+      pointer-events: none;
+      z-index: 18;
+      display: none;
+      background-image: linear-gradient(105deg, rgba(180,220,255,0) 48%, rgba(180,220,255,0.38) 50%, rgba(180,220,255,0) 52%);
+      background-size: 28px 65px;
+      animation: rainFall 0.45s linear infinite;
+    }
+    #game-container.weather-hujan #rain-layer { display: block; }
+    @keyframes rainFall {
+      from { background-position: 0 0; }
+      to { background-position: -28px 65px; }
+    }
+
+    /* Lampu Empang saat Malam */
+    #night-glow {
+      position: absolute;
+      left: 50%; top: 412px;
+      width: 340px; height: 400px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      background: radial-gradient(circle, rgba(255,220,120,0.22) 0%, rgba(255,200,80,0.08) 55%, transparent 75%);
+      transition: opacity 1s ease;
+    }
+    #game-container.weather-malam #night-glow { opacity: 1; }
 
     .grass-decor {
       position: absolute; inset: 0;
@@ -101,13 +143,24 @@
     .dot.connected { background: #2ed573; box-shadow: 0 0 8px #2ed573; }
 
     #ws-debug {
-      font-size: 9.5px;
+      font-size: 9px;
       background: rgba(0,0,0,0.65);
       padding: 2px 8px;
       border-radius: 10px;
       color: #ffd166;
       width: fit-content;
     }
+    #weather-badge, #round-badge {
+      font-size: 9.5px;
+      font-weight: bold;
+      background: rgba(0,0,0,0.68);
+      padding: 2.5px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      width: fit-content;
+      color: #e0f2fe;
+    }
+    #round-badge { color: #a7f3d0; }
 
     .mini-btns { display: flex; gap: 4px; }
     .mini-btn {
@@ -153,7 +206,7 @@
 
     #gift-banner {
       position: absolute;
-      top: 102px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      top: 122px; left: 50%; transform: translateX(-50%) translateY(-20px);
       background: linear-gradient(90deg, #ff9f43, #ee5253);
       border: 2px solid #fff;
       border-radius: 24px;
@@ -169,7 +222,7 @@
 
     #event-badge {
       position: absolute;
-      top: 136px; left: 50%; transform: translateX(-50%);
+      top: 156px; left: 50%; transform: translateX(-50%);
       background: linear-gradient(90deg, #ff4757, #ffa502);
       border: 1.5px solid #fff;
       border-radius: 16px;
@@ -182,6 +235,27 @@
       pointer-events: none;
       white-space: nowrap;
     }
+
+    /* Overlay Juara Sesi Galatama */
+    #round-winner-modal {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      width: 280px;
+      background: linear-gradient(160deg, #1e293b, #0f172a);
+      border: 3px solid #ffd166;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s ease;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.75);
+    }
+    #round-winner-modal.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #round-winner-modal h3 { color: #ffd166; font-size: 15px; margin-bottom: 8px; }
+    #round-winner-list { font-size: 12px; line-height: 1.7; text-align: left; padding: 0 8px; }
 
     #anglers-layer {
       position: absolute; inset: 0;
@@ -228,9 +302,7 @@
       width: 24px; height: 32px;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55));
     }
-    .angler.face-left .char-side {
-      transform: scaleX(-1);
-    }
+    .angler.face-left .char-side { transform: scaleX(-1); }
 
     .hat-brim {
       position: absolute; top: 3px; left: 3px;
@@ -270,16 +342,12 @@
       z-index: 3;
     }
 
-    .angler.pulling .char-side {
-      animation: pullBack 0.14s infinite alternate;
-    }
+    .angler.pulling .char-side { animation: pullBack 0.14s infinite alternate; }
     @keyframes pullBack {
       from { transform: scale(1) rotate(-6deg); }
       to { transform: scale(1.08) rotate(8deg); }
     }
-    .angler.face-left.pulling .char-side {
-      animation: pullBackLeft 0.14s infinite alternate;
-    }
+    .angler.face-left.pulling .char-side { animation: pullBackLeft 0.14s infinite alternate; }
     @keyframes pullBackLeft {
       from { transform: scaleX(-1) rotate(-6deg); }
       to { transform: scaleX(-1) rotate(8deg); }
@@ -387,6 +455,33 @@
       to { opacity: 1; transform: translate(-50%, -100%) scale(1); }
     }
 
+    /* Running Text Tangkapan Terakhir */
+    .ticker-wrap {
+      position: absolute;
+      bottom: 116px;
+      left: 12px; right: 12px;
+      background: rgba(0,0,0,0.68);
+      border: 1px solid rgba(255,209,102,0.5);
+      border-radius: 8px;
+      overflow: hidden;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      z-index: 16;
+      pointer-events: none;
+    }
+    #ticker-text {
+      white-space: nowrap;
+      font-size: 9.5px;
+      color: #ffeaa7;
+      padding-left: 100%;
+      animation: tickerScroll 18s linear infinite;
+    }
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
     .info-sign {
       position: absolute;
       bottom: 48px;
@@ -445,7 +540,7 @@
     }
     #sim-controls button {
       flex: 1; padding: 7px 3px; border: none; border-radius: 8px;
-      font-size: 10.5px; font-weight: bold; cursor: pointer;
+      font-size: 10px; font-weight: bold; cursor: pointer;
       color: #fff; opacity: 0.92;
     }
     #btn-join { background: #0984e3; }
@@ -463,6 +558,8 @@
   <div class="pond-water" id="pond-water">
     <div class="pond-ripple"></div>
   </div>
+  <div id="night-glow"></div>
+  <div id="rain-layer"></div>
 
   <div class="hud-top">
     <div class="status-wrap">
@@ -471,6 +568,8 @@
         <span id="ws-text">Mode Simulasi</span>
       </div>
       <div id="ws-debug">Event: - | Slot: 0/15</div>
+      <div id="weather-badge">☀️ Pagi Cerah</div>
+      <div id="round-badge">⏱️ Sesi: 10:00</div>
       <div class="mini-btns">
         <button class="mini-btn" id="btn-sound">🔊 ON</button>
         <button class="mini-btn" id="btn-reset">🗑️ Reset</button>
@@ -488,6 +587,11 @@
   <div id="gift-banner">🎉 Ada ikan spesial muncul!</div>
   <div id="event-badge">🔥 BABON MENGAMUK! POIN 2X (25d)</div>
 
+  <div id="round-winner-modal">
+    <h3>🏆 JUARA SESI GALATAMA 🏆</h3>
+    <div id="round-winner-list"></div>
+  </div>
+
   <canvas id="game-canvas" width="405" height="720"></canvas>
   <div id="anglers-layer"></div>
 
@@ -504,6 +608,10 @@
     <div id="catch-emoji">🐟</div>
     <div id="catch-title">DAPAT IKAN!</div>
     <div id="catch-sub">Budi dapat Ikan Paus</div>
+  </div>
+
+  <div class="ticker-wrap">
+    <div id="ticker-text">🔔 Selamat datang di Pemancingan Gratis Galatama! Komen untuk ikut mancing &amp; tap layar untuk tarik ikanmu!</div>
   </div>
 
   <div class="info-sign">
@@ -526,6 +634,7 @@
 </div>
 
 <script>
+  const gameContainer = document.getElementById('game-container');
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
   const anglersLayer = document.getElementById('anglers-layer');
@@ -540,6 +649,11 @@
   const pondWater = document.getElementById('pond-water');
   const lbList = document.getElementById('lb-list');
   const recordBox = document.getElementById('record-box');
+  const weatherBadge = document.getElementById('weather-badge');
+  const roundBadge = document.getElementById('round-badge');
+  const roundWinnerModal = document.getElementById('round-winner-modal');
+  const roundWinnerList = document.getElementById('round-winner-list');
+  const tickerText = document.getElementById('ticker-text');
   const bossBarFill = document.getElementById('boss-bar-fill');
   const bossTapText = document.getElementById('boss-tap-text');
   const btnSound = document.getElementById('btn-sound');
@@ -585,6 +699,37 @@
     };
   });
 
+  // --- TICKER RIWAYAT TANGKAPAN ---
+  const recentLogs = [];
+  function pushTickerLog(text) {
+    recentLogs.unshift(text);
+    if (recentLogs.length > 5) recentLogs.pop();
+    tickerText.textContent = '🔔 Baru saja: ' + recentLogs.join('  •  ');
+  }
+
+  // --- CUACA & SIKLUS SIANG-MALAM OTOMATIS ---
+  const WEATHERS = [
+    { key: 'pagi', label: '☀️ Pagi Cerah', className: '', line: 'Pagi cerah nih, semoga ikan gede pada nyamber!' },
+    { key: 'sore', label: '🌅 Sore Senja', className: 'weather-sore', line: 'Udah sore nih, waktunya narik ikan babon!' },
+    { key: 'malam', label: '🌙 Malam Hari', className: 'weather-malam', line: 'Malam gelap gini biasanya lele sama patin pada keluar!' },
+    { key: 'hujan', label: '🌧️ Hujan Rintik', className: 'weather-hujan', line: 'Hujan turun guys! Air dingin bikin ikan pada laper!' }
+  ];
+  let weatherIdx = 0;
+  function cycleWeather() {
+    weatherIdx = (weatherIdx + 1) % WEATHERS.length;
+    const w = WEATHERS[weatherIdx];
+    gameContainer.className = w.className;
+    weatherBadge.textContent = w.label;
+    if (!activeStrike && anglers.length > 0) {
+      const a = anglers[Math.floor(Math.random() * anglers.length)];
+      showSpeechBubble(a, w.line, 4500);
+      speakText(w.line);
+    }
+  }
+  // Ganti cuaca tiap 90 detik
+  setInterval(cycleWeather, 90000);
+
+  // --- LOCALSTORAGE LEADERBOARD & REKOR ---
   const STORAGE_KEY = 'mancing_saung_scores_v1';
   const RECORD_KEY = 'mancing_saung_record_v1';
   let scoreDB = {};
@@ -629,6 +774,42 @@
   loadScores();
   updateRecordUI();
 
+  // --- MODE GALATAMA (RONDE 10 MENIT) ---
+  const ROUND_DURATION_SEC = 600;
+  let roundTimeLeft = ROUND_DURATION_SEC;
+
+  function finishGalatamaRound() {
+    const top3 = Object.values(scoreDB).sort((a, b) => b.score - a.score).slice(0, 3);
+    if (top3.length > 0 && top3[0].score > 0) {
+      const medals = ['🥇', '🥈', '🥉'];
+      roundWinnerList.innerHTML = top3
+        .map((p, i) => `<div>${medals[i]} <b>${p.name}</b> — ${p.score} poin</div>`)
+        .join('');
+      roundWinnerModal.classList.add('show');
+      SFX.cheer();
+      speakText(`Sesi galatama selesai! Juara pertama adalah ${top3[0].name} dengan ${top3[0].score} poin!`);
+      setTimeout(() => {
+        roundWinnerModal.classList.remove('show');
+        scoreDB = {};
+        saveScores();
+        anglers.forEach(a => { a.score = 0; a.streak = 0; });
+        updateLeaderboard();
+        renderAnglers();
+      }, 6000);
+    }
+    roundTimeLeft = ROUND_DURATION_SEC;
+  }
+
+  setInterval(() => {
+    roundTimeLeft -= 1;
+    if (roundTimeLeft <= 0) {
+      finishGalatamaRound();
+    }
+    const m = String(Math.floor(roundTimeLeft / 60)).padStart(2, '0');
+    const s = String(roundTimeLeft % 60).padStart(2, '0');
+    roundBadge.textContent = `⏱️ Sesi: ${m}:${s}`;
+  }, 1000);
+
   // --- ENGINE AUDIO (SUARA AIR & SORAK DIPERKUAT + UNLOCK OTOMATIS) ---
   let soundEnabled = true;
   let audioCtx = null;
@@ -637,7 +818,6 @@
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
   }
-
   window.addEventListener('pointerdown', () => initAudio(), { once: true });
 
   function playTone(freq, type, duration, vol = 0.12, endFreq = null) {
@@ -797,6 +977,7 @@
     showGiftBanner('🗑️ Skor & Rekor direset!');
   });
 
+  // --- DAFTAR IKAN + ZONK LUCU + HARTA KARUN ---
   const FISH_TYPES = [
     { name: 'Ikan Mas', emoji: '🐟', pts: 10, target: 12 },
     { name: 'Ikan Nila', emoji: '🐟', pts: 12, target: 12 },
@@ -808,9 +989,13 @@
     { name: 'Ikan Bawal', emoji: '🐟', pts: 50, target: 26 },
     { name: 'Kepiting', emoji: '🦀', pts: 60, target: 28 },
     { name: 'Ikan Patin', emoji: '🦈', pts: 80, target: 32 },
+    { name: 'Belut Listrik', emoji: '⚡', pts: 90, target: 34 },
     { name: 'Ikan Toman', emoji: '🦈', pts: 100, target: 36 },
     { name: 'Arwana Emas', emoji: '🐠', pts: 150, target: 40 },
-    { name: 'Sepatu Butut', emoji: '🥾', pts: -10, target: 10 }
+    { name: 'Peti Emas', emoji: '🧰', pts: 200, target: 35, isTreasure: true },
+    { name: 'Sepatu Butut', emoji: '🥾', pts: -10, target: 10 },
+    { name: 'Ban Bekas', emoji: '🛞', pts: -15, target: 10 },
+    { name: 'Kaleng Rombeng', emoji: '🥫', pts: -5, target: 9 }
   ];
   const GIFT_FISH = {
     rare: [
@@ -822,18 +1007,14 @@
   };
 
   function getFishWeight(fish, isEvent = false) {
-    if (fish.pts < 0) return null;
+    if (fish.pts < 0 || fish.isTreasure) return null;
     let min = 0.5, max = 2.5;
     if (fish.pts >= 150) { min = 4.0; max = 12.5; }
     else if (fish.pts >= 80) { min = 2.5; max = 7.8; }
     else if (fish.pts >= 40) { min = 1.5; max = 4.5; }
     else if (fish.pts >= 20) { min = 0.8; max = 3.2; }
-    if (isEvent) {
-      min *= 1.45;
-      max *= 1.55;
-    }
-    const w = (min + Math.random() * (max - min)).toFixed(2);
-    return parseFloat(w);
+    if (isEvent) { min *= 1.45; max *= 1.55; }
+    return parseFloat((min + Math.random() * (max - min)).toFixed(2));
   }
 
   let anglers = [];
@@ -867,7 +1048,6 @@
       }
     }, 1000);
   }
-
   setInterval(() => {
     if (!eventActive && anglers.length > 0) triggerBabonEvent(25);
   }, 180000);
@@ -1010,11 +1190,15 @@
   function triggerStrike(specificAngler = null, customFish = null, isLegendary = false) {
     if (activeStrike || anglers.length === 0) return;
     const angler = specificAngler || anglers[Math.floor(Math.random() * anglers.length)];
+    const weather = WEATHERS[weatherIdx].key;
     let fish = customFish;
     if (!fish) {
       if (eventActive) {
         const bigPool = FISH_TYPES.filter(f => f.pts >= 35);
         fish = bigPool[Math.floor(Math.random() * bigPool.length)];
+      } else if ((weather === 'malam' || weather === 'hujan') && Math.random() < 0.45) {
+        const nightPool = FISH_TYPES.filter(f => f.pts >= 25);
+        fish = nightPool[Math.floor(Math.random() * nightPool.length)];
       } else {
         fish = FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
       }
@@ -1060,7 +1244,6 @@
     showGiftBanner(`🎉 Terima kasih ${angler.name}!`);
     SFX.gift();
     speakText(`Terima kasih ${angler.name}!`);
-
     for (let i = 0; i < 6; i++) setTimeout(() => spawnFloatingIcon('✨'), i * 100);
 
     if (activeStrike) {
@@ -1098,7 +1281,6 @@
     addBossTap(Math.max(1, count));
 
     if (!activeStrike) return;
-    // Jeda diperpendek jadi 0.2 detik agar tap awal langsung terbaca
     if (now - activeStrike.startedAt < 200) return;
 
     // Hanya pemilik tarikan yang bisa menaikkan bar
@@ -1130,7 +1312,19 @@
         recordScore(angler.name, fish.pts, angler.avatarUrl);
         SFX.lose();
         speakText(`Waduh, ${angler.name} dapat ${fish.name}!`);
+        pushTickerLog(`${angler.name} dapet ${fish.name} ${fish.emoji}`);
         showToast(fish.emoji, `ZONK! ${fish.pts} POIN`, `${angler.name} malah dapat ${fish.name}`);
+      } else if (fish.isTreasure) {
+        angler.streak = (angler.streak || 0) + 1;
+        let bonusPts = 100 + Math.floor(Math.random() * 251);
+        if (eventActive) bonusPts *= 2;
+        angler.score = Math.max(0, angler.score + bonusPts);
+        recordScore(angler.name, bonusPts, angler.avatarUrl);
+        SFX.cheer();
+        for (let i = 0; i < 8; i++) setTimeout(() => spawnFloatingIcon('💎'), i * 80);
+        speakText(`Harta karun! ${angler.name} dapat peti emas senilai ${bonusPts} poin!`);
+        pushTickerLog(`${angler.name} nemu Peti Emas +${bonusPts} poin!`);
+        showToast(fish.emoji, `HARTA KARUN! +${bonusPts} POIN`, `${angler.name} dapat ${fish.name}`);
       } else {
         angler.streak = (angler.streak || 0) + 1;
         const weight = getFishWeight(fish, eventActive);
@@ -1146,6 +1340,7 @@
 
         angler.score = Math.max(0, angler.score + totalPts);
         recordScore(angler.name, totalPts, angler.avatarUrl);
+        pushTickerLog(`${angler.name} narik ${fish.name} ${weight}kg${isBabon ? ' BABON!' : ''}`);
 
         if (isBabon || isNewRecord) {
           SFX.cheer();
@@ -1192,7 +1387,7 @@
     el.textContent = icon;
     el.style.left = (120 + Math.random() * 165) + 'px';
     el.style.top = (340 + Math.random() * 140) + 'px';
-    document.getElementById('game-container').appendChild(el);
+    gameContainer.appendChild(el);
     setTimeout(() => el.remove(), 800);
   }
 
@@ -1288,9 +1483,7 @@
             updateDebugUI();
           }
 
-          if (ev === 'member') {
-            addOrFocusAngler(user, avatarUrl);
-          }
+          if (ev === 'member') addOrFocusAngler(user, avatarUrl);
           if (ev === 'chat' || ev === 'comment') {
             addOrFocusAngler(user, avatarUrl);
             if (activeStrike) addTap(2, user);
@@ -1353,12 +1546,12 @@
     'Semoga narik babon hari ini.',
     'Ayo tap-tap layarnya guys!',
     'Airnya tenang, cocok buat mancing.',
-    'Jangan sampe dapet sepatu butut lagi.',
-    'Siapa nih yang bakal juara?',
+    'Jangan sampe dapet ban bekas lagi.',
+    'Siapa nih yang bakal juara sesi ini?',
     'Aduh, joran ku kayaknya goyang!',
     'Paling enak mancing sambil santai.',
     'Target naga air bentar lagi penuh!',
-    'Ikannya pada ngumpet di tengah tuh.'
+    'Semoga dapet peti emas nih!'
   ];
 
   function showSpeechBubble(angler, text, duration = 4200) {
@@ -1373,11 +1566,11 @@
     bubble.textContent = text;
 
     const clampedX = Math.max(70, Math.min(335, pos.x));
-    const clampedY = Math.max(125, pos.y - 26);
+    const clampedY = Math.max(145, pos.y - 26);
     bubble.style.left = clampedX + 'px';
     bubble.style.top = clampedY + 'px';
 
-    document.getElementById('game-container').appendChild(bubble);
+    gameContainer.appendChild(bubble);
     setTimeout(() => bubble.remove(), duration);
   }
 
@@ -1387,11 +1580,9 @@
     const kalimat = eventActive
       ? 'Woi! Event babon aktif, poin dua kali lipat!'
       : CELETUKAN_LIST[Math.floor(Math.random() * CELETUKAN_LIST.length)];
-
     showSpeechBubble(angler, kalimat, 4500);
     speakText(kalimat);
   }
-
   setInterval(triggerRandomChatter, 18000);
 
   ['Budi', 'Siti', 'Rizky', 'Ayu', 'Doni', 'Wulan', 'Eko', 'Nina'].forEach(n => {
