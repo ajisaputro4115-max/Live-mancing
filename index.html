@@ -29,7 +29,6 @@
       transition: filter 0.4s ease;
     }
 
-    /* Tekstur Rumput Halus */
     .grass-decor {
       position: absolute; inset: 0;
       background-image:
@@ -41,7 +40,6 @@
       z-index: 1;
     }
 
-    /* Tanggul / Pinggiran Kayu Empang Melingkar */
     .pond-rim {
       position: absolute;
       left: 50%; top: 412px;
@@ -53,7 +51,6 @@
       z-index: 2;
     }
 
-    /* Air Empang Melingkar */
     .pond-water {
       position: absolute;
       left: 50%; top: 412px;
@@ -66,13 +63,11 @@
       overflow: hidden;
       transition: background 0.8s ease, box-shadow 0.8s ease;
     }
-    /* Efek Event Babon Mengamuk */
     .pond-water.event-mode {
       background: radial-gradient(circle at 48% 45%, #e67e22 0%, #9b3d07 58%, #3e1702 100%);
       box-shadow: inset 0 0 40px rgba(255,209,102,0.55), 0 0 28px rgba(255,159,67,0.7);
     }
 
-    /* Kilau Riak Halus di Tengah Kolam */
     .pond-ripple {
       position: absolute;
       left: 50%; top: 50%;
@@ -87,7 +82,6 @@
       100% { width: 250px; height: 290px; opacity: 0; }
     }
 
-    /* HUD Atas */
     .hud-top {
       position: absolute;
       top: 10px; left: 10px; right: 10px;
@@ -143,7 +137,6 @@
     }
     .lb-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 82px; }
 
-    /* Box Rekor Terberat */
     #record-box {
       background: rgba(74, 42, 16, 0.85);
       border: 1px solid #ffd166;
@@ -174,7 +167,6 @@
     }
     #gift-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Badge Event Babon Mengamuk */
     #event-badge {
       position: absolute;
       top: 136px; left: 50%; transform: translateX(-50%);
@@ -191,7 +183,6 @@
       white-space: nowrap;
     }
 
-    /* Layer Karakter Pemancing Melingkari Kolam */
     #anglers-layer {
       position: absolute; inset: 0;
       z-index: 6; pointer-events: none;
@@ -232,7 +223,6 @@
       margin-left: 1px;
     }
 
-    /* Avatar Duduk Bertopi Menghadap Tengah Kolam */
     .char-side {
       position: relative;
       width: 24px; height: 32px;
@@ -364,7 +354,6 @@
       100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
     }
 
-    /* Balon Teks Celetukan di Atas Kepala Pemancing */
     .speech-bubble {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -398,7 +387,6 @@
       to { opacity: 1; transform: translate(-50%, -100%) scale(1); }
     }
 
-    /* Papan Tulisan Pemancingan Gratis & Misi Tap Bersama */
     .info-sign {
       position: absolute;
       bottom: 48px;
@@ -558,7 +546,6 @@
   const btnReset = document.getElementById('btn-reset');
   const wsDebug = document.getElementById('ws-debug');
 
-  // --- FIX HD / ANTI-BURIK ---
   const GAME_W = 405;
   const GAME_H = 720;
   function setupHDCanvas() {
@@ -576,7 +563,6 @@
 
   const SHIRT_COLORS = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22', '#e84393'];
 
-  // --- 15 SLOT MELINGKARI KOLAM SECARA OTOMATIS ---
   const MAX_ANGLERS = 15;
   const CENTER_X = 202.5;
   const CENTER_Y = 412;
@@ -599,11 +585,10 @@
     };
   });
 
-  // --- LOCALSTORAGE LEADERBOARD & REKOR TERBERAT ---
   const STORAGE_KEY = 'mancing_saung_scores_v1';
   const RECORD_KEY = 'mancing_saung_record_v1';
   let scoreDB = {};
-  let heaviestRecord = null; // { name, fishName, weight }
+  let heaviestRecord = null;
 
   function loadScores() {
     try {
@@ -644,7 +629,7 @@
   loadScores();
   updateRecordUI();
 
-  // --- ENGINE AUDIO (WEB AUDIO API + SPLASH & SORAK) ---
+  // --- ENGINE AUDIO (SUARA AIR & SORAK DIPERKUAT + UNLOCK OTOMATIS) ---
   let soundEnabled = true;
   let audioCtx = null;
 
@@ -652,6 +637,9 @@
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
   }
+
+  window.addEventListener('pointerdown', () => initAudio(), { once: true });
+
   function playTone(freq, type, duration, vol = 0.12, endFreq = null) {
     if (!soundEnabled) return;
     initAudio();
@@ -667,9 +655,6 @@
     osc.start();
     osc.stop(audioCtx.currentTime + duration);
   }
-             
-    // Pastikan audio terbuka otomatis saat layar diklik pertama kali
-  window.addEventListener('pointerdown', () => initAudio(), { once: true });
 
   function playNoiseBurst(duration, freq = 800, vol = 0.32, q = 0.8) {
     if (!soundEnabled) return;
@@ -700,12 +685,10 @@
   const SFX = {
     join() { playTone(420, 'sine', 0.12, 0.12, 680); },
     tap() { playTone(580 + Math.random() * 140, 'triangle', 0.06, 0.1, 820); },
-    // Cipratan air lebih tebal & jelas
     splash() {
       playNoiseBurst(0.35, 650, 0.38, 0.7);
       setTimeout(() => playNoiseBurst(0.28, 1200, 0.25, 1.0), 80);
     },
-    // Sorak & tepuk tangan lebih meriah
     cheer() {
       [523, 659, 784, 1046, 1318].forEach((f, i) =>
         setTimeout(() => playTone(f, 'triangle', 0.24, 0.16), i * 55)
@@ -734,28 +717,7 @@
       setTimeout(() => playTone(200, 'sawtooth', 0.3, 0.12, 110), 180);
     }
   };
-    strike(isLegendary = false) {
-      SFX.splash();
-      if (isLegendary) {
-        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'sawtooth', 0.18, 0.09), i * 80));
-      } else {
-        playTone(320, 'square', 0.12, 0.07, 520);
-        setTimeout(() => playTone(440, 'square', 0.16, 0.07, 660), 110);
-      }
-    },
-    gift() {
-      [660, 880, 1100].forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.18, 0.11), i * 70));
-    },
-    win() {
-      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.22, 0.13), i * 95));
-    },
-    lose() {
-      playTone(320, 'sawtooth', 0.22, 0.09, 180);
-      setTimeout(() => playTone(200, 'sawtooth', 0.3, 0.09, 110), 180);
-    }
-  };
 
-  // --- ENGINE SUARA PEMANDU (INDONESIA + FALLBACK AMAN) ---
   let indoVoice = null;
   let activeAudio = null;
   function loadBestVoice() {
@@ -835,7 +797,6 @@
     showGiftBanner('🗑️ Skor & Rekor direset!');
   });
 
-  // --- DATA IKAN (VARIATIF + SEPATU BUTUT) ---
   const FISH_TYPES = [
     { name: 'Ikan Mas', emoji: '🐟', pts: 10, target: 12 },
     { name: 'Ikan Nila', emoji: '🐟', pts: 12, target: 12 },
@@ -860,7 +821,6 @@
     legend: { name: 'Naga Air', emoji: '🐉', pts: 500, target: 38 }
   };
 
-  // --- GENERATOR BERAT TIMBANGAN (KG) ---
   function getFishWeight(fish, isEvent = false) {
     if (fish.pts < 0) return null;
     let min = 0.5, max = 2.5;
@@ -881,7 +841,6 @@
   let waveOffset = 0;
   let lastEventLabel = '-';
 
-  // --- EVENT BABON MENGAMUK (2X POIN) ---
   let eventActive = false;
   let eventTimeLeft = 0;
   let eventTimerId = null;
@@ -909,12 +868,10 @@
     }, 1000);
   }
 
-  // Event otomatis tiap 3 menit
   setInterval(() => {
     if (!eventActive && anglers.length > 0) triggerBabonEvent(25);
   }, 180000);
 
-  // --- MISI TAP BERSAMA (500 TAP -> NAGA AIR) ---
   const BOSS_TAP_TARGET = 500;
   let bossTapProgress = 0;
 
@@ -939,7 +896,6 @@
     updateBossBar();
   }
 
-  // --- 32 IKAN BERENANG DI KOLAM ---
   const bgFishes = Array.from({ length: 32 }, () => ({
     angle: Math.random() * Math.PI * 2,
     rx: 18 + Math.random() * 102,
@@ -1232,7 +1188,6 @@
     setTimeout(() => el.remove(), 800);
   }
 
-  // Strike cepat tiap 5 detik agar ramai terus
   setInterval(() => {
     if (!activeStrike && anglers.length > 0 && Math.random() < 0.9) triggerStrike();
   }, 5000);
@@ -1303,7 +1258,6 @@
   }
   drawLoop();
 
-  // --- KONEKSI WEBSOCKET TIKFINITY ---
   function connectTikFinity() {
     const wsDot = document.getElementById('ws-dot');
     const wsText = document.getElementById('ws-text');
@@ -1353,7 +1307,6 @@
   }
   connectTikFinity();
 
-  // --- TOMBOL SIMULASI ---
   const dummyNames = ['Budi', 'Siti', 'Rizky', 'Ayu', 'Doni', 'Agus', 'Wulan', 'Eko', 'Nina', 'Fajar', 'Rina', 'Tono', 'Dewi', 'Arif', 'Sari'];
   let dummyIdx = 0;
   const dummyGifts = [
@@ -1382,7 +1335,6 @@
   });
   document.getElementById('btn-event').addEventListener('click', () => triggerBabonEvent(25));
 
-  // --- CELETUKAN OTOMATIS + BALON TEKS ---
   const CELETUKAN_LIST = [
     'Umpannya belum dimakan nih!',
     'Semoga narik babon hari ini.',
@@ -1427,7 +1379,6 @@
     speakText(kalimat);
   }
 
-  // Nyeletuk otomatis tiap 18 detik saat tidak sedang strike
   setInterval(triggerRandomChatter, 18000);
 
   ['Budi', 'Siti', 'Rizky', 'Ayu', 'Doni', 'Wulan', 'Eko', 'Nina'].forEach(n => {
@@ -1438,4 +1389,3 @@
 </script>
 </body>
 </html>
-
