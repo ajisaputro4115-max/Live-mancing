@@ -572,16 +572,27 @@
     loadBestVoice();
     window.speechSynthesis.onvoiceschanged = loadBestVoice;
   }
-  function speakText(text) {
-    if (!soundEnabled || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    if (indoVoice) utter.voice = indoVoice;
-    utter.lang = 'id-ID';
-    utter.rate = 1.05;
-    utter.pitch = 1.0;
-    utter.volume = 1.0;
-    window.speechSynthesis.speak(utter);
+    function speakText(text) {
+    if (!soundEnabled) return;
+
+    // Jika suara Indonesia tersedia di browser/Windows, pakai yang natural
+    if ('speechSynthesis' in window && indoVoice) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.voice = indoVoice;
+      utter.lang = 'id-ID';
+      utter.rate = 1.05;
+      utter.pitch = 1.0;
+      utter.volume = 1.0;
+      window.speechSynthesis.speak(utter);
+      return;
+    }
+
+    // Fallback: pakai audio Google TTS Bahasa Indonesia agar tidak jadi logat Inggris
+    const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=${encodeURIComponent(text)}`;
+    const audio = new Audio(url);
+    audio.volume = 1.0;
+    audio.play().catch(() => {});
   }
 
   btnSound.addEventListener('click', () => {
