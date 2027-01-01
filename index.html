@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Mancing Interaktif + Gift + Audio + Avatar</title>
+  <title>Live Mancing Interaktif + Karakter Orang</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
@@ -110,42 +110,44 @@
       background: #4e3629; z-index: 2;
     }
 
+    /* Layer Karakter Orang di Dermaga */
     #anglers-layer {
-      position: absolute; top: 172px; left: 0; width: 100%; height: 118px;
+      position: absolute; top: 155px; left: 0; width: 100%; height: 130px;
       z-index: 4;
     }
     .angler {
       position: absolute;
-      bottom: 32px;
-      width: 64px;
+      bottom: 20px;
+      width: 68px;
       text-align: center;
       transition: left 0.4s ease;
       display: flex; flex-direction: column; align-items: center;
     }
     .angler-name {
-      background: rgba(0,0,0,0.7);
-      color: #fff; font-size: 10px; font-weight: bold;
+      background: rgba(0,0,0,0.72);
+      color: #fff; font-size: 9.5px; font-weight: bold;
       padding: 2px 6px; border-radius: 6px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      max-width: 68px; margin-bottom: 3px;
+      max-width: 68px; margin-bottom: 2px;
     }
     .angler-pfp {
-      width: 28px; height: 28px; border-radius: 50%;
+      width: 24px; height: 24px; border-radius: 50%;
       object-fit: cover; border: 2px solid #ffd166;
-      background: #1e293b; margin-bottom: -4px; z-index: 2;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      background: #1e293b; margin-bottom: -6px; z-index: 3;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.45);
     }
-    .angler-avatar {
-      font-size: 30px; line-height: 1;
-      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
+    .person-svg {
+      width: 52px; height: 62px;
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,0.35));
+      transform-origin: bottom center;
+      transition: transform 0.2s ease;
     }
-    .angler.pulling .angler-avatar,
-    .angler.pulling .angler-pfp {
-      animation: shake 0.15s infinite alternate;
+    .angler.pulling .person-svg {
+      animation: pullHard 0.2s infinite alternate;
     }
-    @keyframes shake {
-      from { transform: rotate(-10deg) translateY(-2px); }
-      to { transform: rotate(10deg) translateY(0px); }
+    @keyframes pullHard {
+      from { transform: rotate(-12deg) translateX(-2px); }
+      to { transform: rotate(-2deg) translateX(2px); }
     }
 
     canvas#game-canvas {
@@ -315,9 +317,42 @@
   const btnSound = document.getElementById('btn-sound');
   const btnReset = document.getElementById('btn-reset');
 
+  // --- GENERATOR KARAKTER ORANG (SVG) ---
+  const SHIRT_COLORS = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22'];
+  const HAT_COLORS = ['#f1c40f', '#2c3e50', '#c0392b', '#16a085', '#8e44ad', '#d35400'];
+  const SKIN_COLORS = ['#ffdbac', '#f1c27d', '#e0ac69', '#c68642'];
+
+  function createPersonSVG(shirt, hat, skin) {
+    return `
+      <svg class="person-svg" viewBox="0 0 60 72" xmlns="http://www.w3.org/2000/svg">
+        <!-- Kaki duduk menjuntai di dermaga -->
+        <rect x="20" y="50" width="8" height="16" rx="4" fill="#2c3e50" />
+        <rect x="30" y="50" width="8" height="16" rx="4" fill="#34495e" />
+        <!-- Sepatu -->
+        <ellipse cx="26" cy="66" rx="6" ry="3.5" fill="#1a1a1a" />
+        <ellipse cx="36" cy="66" rx="6" ry="3.5" fill="#1a1a1a" />
+        <!-- Badan / Baju -->
+        <rect x="17" y="28" width="22" height="25" rx="8" fill="${shirt}" stroke="#1f2937" stroke-width="1.5" />
+        <!-- Kepala -->
+        <circle cx="28" cy="18" r="10.5" fill="${skin}" stroke="#1f2937" stroke-width="1.5" />
+        <!-- Mata & Senyum -->
+        <circle cx="32" cy="17" r="1.4" fill="#111" />
+        <path d="M 29 22 Q 32.5 24.5 35 21.5" stroke="#111" stroke-width="1.4" fill="none" stroke-linecap="round" />
+        <!-- Topi Pemancing -->
+        <path d="M 16 14 Q 28 3 40 14 Z" fill="${hat}" stroke="#1f2937" stroke-width="1.3" />
+        <rect x="14" y="13" width="30" height="4" rx="2" fill="${hat}" stroke="#1f2937" stroke-width="1.2" />
+        <!-- Lengan memegang joran -->
+        <path d="M 26 35 L 44 37" stroke="${skin}" stroke-width="5.5" stroke-linecap="round" />
+        <path d="M 26 35 L 35 36" stroke="${shirt}" stroke-width="6.5" stroke-linecap="round" />
+        <!-- Tangan -->
+        <circle cx="45" cy="37" r="3.5" fill="${skin}" stroke="#1f2937" stroke-width="1.2" />
+      </svg>
+    `;
+  }
+
   // --- LOCALSTORAGE LEADERBOARD ---
   const STORAGE_KEY = 'mancing_tiktok_scores_v1';
-  let scoreDB = {}; // { [nameLower]: { name, score, avatarUrl } }
+  let scoreDB = {};
 
   function loadScores() {
     try {
@@ -327,16 +362,12 @@
   }
 
   function saveScores() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(scoreDB));
-    } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(scoreDB)); } catch (e) {}
   }
 
   function recordScore(name, addPts, avatarUrl = '') {
     const key = name.toLowerCase();
-    if (!scoreDB[key]) {
-      scoreDB[key] = { name, score: 0, avatarUrl: avatarUrl || '' };
-    }
+    if (!scoreDB[key]) scoreDB[key] = { name, score: 0, avatarUrl: avatarUrl || '' };
     scoreDB[key].name = name;
     scoreDB[key].score += addPts;
     if (avatarUrl) scoreDB[key].avatarUrl = avatarUrl;
@@ -351,9 +382,7 @@
   let audioCtx = null;
 
   function initAudio() {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
   }
 
@@ -364,9 +393,7 @@
     const gain = audioCtx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    if (endFreq !== null) {
-      osc.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + duration);
-    }
+    if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + duration);
     gain.gain.setValueAtTime(vol, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
     osc.connect(gain);
@@ -432,7 +459,7 @@
   };
 
   const MAX_ANGLERS = 5;
-  const SLOTS = [25, 98, 171, 244, 317];
+  const SLOTS = [18, 92, 166, 240, 314];
   let anglers = [];
   let activeStrike = null;
   let waveOffset = 0;
@@ -474,7 +501,9 @@
       score: savedData ? savedData.score : 0,
       slotIndex,
       avatarUrl: avatarUrl || (savedData ? savedData.avatarUrl : ''),
-      avatar: ['🤠','🧑‍🦱','👧','🧔','🧢'][Math.floor(Math.random() * 5)],
+      shirt: SHIRT_COLORS[Math.floor(Math.random() * SHIRT_COLORS.length)],
+      hat: HAT_COLORS[Math.floor(Math.random() * HAT_COLORS.length)],
+      skin: SKIN_COLORS[Math.floor(Math.random() * SKIN_COLORS.length)],
       bobberY: 340 + Math.random() * 120
     };
     anglers.push(newAngler);
@@ -495,7 +524,7 @@
       div.innerHTML = `
         <div class="angler-name">${a.name}</div>
         ${pfpHtml}
-        <div class="angler-avatar">${a.avatar}</div>
+        ${createPersonSVG(a.shirt, a.hat, a.skin)}
       `;
       anglersLayer.appendChild(div);
     });
@@ -663,26 +692,30 @@
     });
 
     anglers.forEach(a => {
-      const startX = SLOTS[a.slotIndex] + 45;
-      const startY = 235;
+      // Posisi joran disesuaikan tepat di tangan karakter orang
+      const startX = SLOTS[a.slotIndex] + 46;
+      const startY = 234;
       const isPulling = activeStrike && activeStrike.angler.name === a.name;
       const bobY = a.bobberY + Math.sin(waveOffset * (isPulling ? 5 : 1.5) + a.slotIndex) * (isPulling ? 12 : 4);
-      const bobX = startX + 18 + (isPulling ? Math.sin(waveOffset * 8) * 10 : 0);
+      const bobX = startX + 20 + (isPulling ? Math.sin(waveOffset * 8) * 10 : 0);
 
+      // Joran pancing
       ctx.strokeStyle = '#d35400';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(startX - 10, startY + 10);
-      ctx.lineTo(startX + 18, startY - 18);
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(startX + 22, startY - (isPulling ? 26 : 18));
       ctx.stroke();
 
+      // Tali pancing
       ctx.strokeStyle = isPulling ? '#ff4757' : 'rgba(255,255,255,0.85)';
       ctx.lineWidth = isPulling ? 2 : 1.2;
       ctx.beginPath();
-      ctx.moveTo(startX + 18, startY - 18);
+      ctx.moveTo(startX + 22, startY - (isPulling ? 26 : 18));
       ctx.lineTo(bobX, bobY);
       ctx.stroke();
 
+      // Pelampung
       ctx.fillStyle = isPulling ? '#ff4757' : '#ffffff';
       ctx.beginPath();
       ctx.arc(bobX, bobY, isPulling ? 7 : 5, 0, Math.PI * 2);
@@ -770,3 +803,4 @@
 </script>
 </body>
 </html>
+
