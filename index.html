@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Mancing Interaktif + Gift + Audio + Avatar</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: #0b192c;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      color: white;
+    }
+
+    #game-container {
+      position: relative;
+      width: 405px;
+      height: 720px;
+      background: linear-gradient(180deg, #4facfe 0%, #89f7fe 40%, #1e6091 40.5%, #0a2440 100%);
+      overflow: hidden;
+      border: 3px solid #1f3b5c;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      z-index: 10; pointer-events: none;
+    }
+    .status-wrap { display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+    .status-badge {
+      background: rgba(0,0,0,0.55);
+      padding: 6px 12px; border-radius: 20px;
+      font-size: 12px; font-weight: bold;
+      display: flex; align-items: center; gap: 6px;
+      backdrop-filter: blur(4px);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff4757; }
+    .dot.connected { background: #2ed573; box-shadow: 0 0 8px #2ed573; }
+
+    .mini-btns { display: flex; gap: 5px; }
+    .mini-btn {
+      background: rgba(0,0,0,0.55);
+      color: #fff; border: 1px solid rgba(255,255,255,0.25);
+      padding: 4px 8px; border-radius: 14px;
+      font-size: 10px; font-weight: bold; cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .mini-btn:hover { background: rgba(0,0,0,0.75); }
+
+    .leaderboard {
+      background: rgba(0,0,0,0.55);
+      padding: 8px 10px; border-radius: 12px;
+      font-size: 11px; width: 162px;
+      backdrop-filter: blur(4px);
+    }
+    .leaderboard h4 { margin-bottom: 4px; color: #ffd166; font-size: 11px; }
+    .lb-item {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 3px; gap: 4px;
+    }
+    .lb-left { display: flex; align-items: center; gap: 4px; overflow: hidden; }
+    .lb-pfp {
+      width: 16px; height: 16px; border-radius: 50%;
+      object-fit: cover; border: 1px solid #ffd166; flex-shrink: 0;
+    }
+    .lb-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92px; }
+
+    #gift-banner {
+      position: absolute;
+      top: 90px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: linear-gradient(90deg, #ff9f43, #ee5253);
+      border: 2px solid #fff;
+      border-radius: 24px;
+      padding: 6px 16px;
+      font-size: 12px; font-weight: bold;
+      white-space: nowrap;
+      z-index: 35;
+      opacity: 0; pointer-events: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    #gift-banner.show {
+      opacity: 1; transform: translateX(-50%) translateY(0);
+    }
+
+    .sun {
+      position: absolute; top: 40px; right: 40px;
+      width: 60px; height: 60px; border-radius: 50%;
+      background: radial-gradient(circle, #fff7ad, #ffa900);
+      box-shadow: 0 0 40px #ffa900;
+    }
+
+    .dock {
+      position: absolute;
+      top: 255px; left: 0; width: 100%; height: 22px;
+      background: repeating-linear-gradient(90deg, #6f4e37 0px, #6f4e37 38px, #4e3629 38px, #4e3629 40px);
+      border-top: 4px solid #8b5a2b;
+      box-shadow: 0 6px 10px rgba(0,0,0,0.4);
+      z-index: 3;
+    }
+    .dock-pole {
+      position: absolute; top: 277px; width: 14px; height: 60px;
+      background: #4e3629; z-index: 2;
+    }
+
+    #anglers-layer {
+      position: absolute; top: 172px; left: 0; width: 100%; height: 118px;
+      z-index: 4;
+    }
+    .angler {
+      position: absolute;
+      bottom: 32px;
+      width: 64px;
+      text-align: center;
+      transition: left 0.4s ease;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .angler-name {
+      background: rgba(0,0,0,0.7);
+      color: #fff; font-size: 10px; font-weight: bold;
+      padding: 2px 6px; border-radius: 6px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 68px; margin-bottom: 3px;
+    }
+    .angler-pfp {
+      width: 28px; height: 28px; border-radius: 50%;
+      object-fit: cover; border: 2px solid #ffd166;
+      background: #1e293b; margin-bottom: -4px; z-index: 2;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    }
+    .angler-avatar {
+      font-size: 30px; line-height: 1;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
+    }
+    .angler.pulling .angler-avatar,
+    .angler.pulling .angler-pfp {
+      animation: shake 0.15s infinite alternate;
+    }
+    @keyframes shake {
+      from { transform: rotate(-10deg) translateY(-2px); }
+      to { transform: rotate(10deg) translateY(0px); }
+    }
+
+    canvas#game-canvas {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 5; pointer-events: none;
+    }
+
+    #strike-panel {
+      position: absolute;
+      bottom: 120px; left: 50%; transform: translateX(-50%);
+      width: 88%;
+      background: rgba(0,0,0,0.78);
+      border: 2px solid #ffd166;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      z-index: 20;
+      display: none;
+      backdrop-filter: blur(6px);
+    }
+    #strike-panel.legendary {
+      border-color: #ff9f43;
+      box-shadow: 0 0 25px rgba(255, 159, 67, 0.7);
+    }
+    #strike-panel h2 { color: #ff6b6b; font-size: 18px; animation: pulse 0.4s infinite alternate; }
+    #strike-panel p { font-size: 13px; margin: 4px 0 8px; }
+    .progress-wrap {
+      width: 100%; height: 22px; background: #2c3e50;
+      border-radius: 11px; overflow: hidden; border: 2px solid #fff;
+    }
+    #progress-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #ff9f43, #2ed573);
+      transition: width 0.12s ease;
+    }
+    #timer-text { font-size: 12px; color: #ffd166; margin-top: 6px; font-weight: bold; }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    #catch-toast {
+      position: absolute;
+      top: 42%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+      background: linear-gradient(135deg, #1e3799, #0c2461);
+      border: 3px solid #ffd166;
+      border-radius: 18px; padding: 16px 22px;
+      text-align: center; z-index: 30;
+      opacity: 0; pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+    #catch-toast.show {
+      opacity: 1; transform: translate(-50%, -50%) scale(1);
+    }
+    #catch-emoji { font-size: 46px; }
+    #catch-title { font-size: 16px; font-weight: bold; color: #ffd166; margin-top: 4px; }
+    #catch-sub { font-size: 13px; margin-top: 2px; }
+
+    .float-tap {
+      position: absolute; font-size: 20px; pointer-events: none;
+      z-index: 25; animation: floatUp 0.8s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-70px) scale(1.4); }
+    }
+
+    .gift-legend {
+      position: absolute; bottom: 52px; left: 10px; right: 10px;
+      display: flex; justify-content: space-around;
+      background: rgba(0,0,0,0.45); border-radius: 10px;
+      padding: 4px 6px; font-size: 10px; color: #f1f2f6;
+      z-index: 15; pointer-events: none;
+    }
+
+    #sim-controls {
+      position: absolute; bottom: 10px; left: 10px; right: 10px;
+      display: flex; gap: 5px; z-index: 50;
+    }
+    #sim-controls button {
+      flex: 1; padding: 8px 4px; border: none; border-radius: 8px;
+      font-size: 11px; font-weight: bold; cursor: pointer;
+      color: #fff; background: #2c3e50; opacity: 0.92;
+    }
+    #sim-controls button:hover { opacity: 1; }
+    #btn-join { background: #0984e3 !important; }
+    #btn-tap { background: #e84393 !important; }
+    #btn-strike { background: #d63031 !important; }
+    #btn-gift { background: #e67e22 !important; }
+  </style>
+</head>
+<body>
+
+<div id="game-container">
+  <div class="sun"></div>
+
+  <div class="hud-top">
+    <div class="status-wrap">
+      <div class="status-badge">
+        <div class="dot" id="ws-dot"></div>
+        <span id="ws-text">Mode Simulasi</span>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-btn" id="btn-sound">🔊 ON</button>
+        <button class="mini-btn" id="btn-reset">🗑️ Reset Skor</button>
+      </div>
+    </div>
+    <div class="leaderboard">
+      <h4>TOP PEMANCING</h4>
+      <div id="lb-list"><div style="opacity:0.7">Belum ada data</div></div>
+    </div>
+  </div>
+
+  <div id="gift-banner">🎁 Budi kirim Mawar!</div>
+
+  <div class="dock"></div>
+  <div class="dock-pole" style="left: 40px;"></div>
+  <div class="dock-pole" style="left: 195px;"></div>
+  <div class="dock-pole" style="left: 350px;"></div>
+
+  <div id="anglers-layer"></div>
+  <canvas id="game-canvas" width="405" height="720"></canvas>
+
+  <div id="strike-panel">
+    <h2 id="strike-heading">🔥 STRIKE! TAP-TAP LAYAR! 🔥</h2>
+    <p><b id="strike-user">Pemancing</b> dapat tarikan ikan!</p>
+    <div class="progress-wrap">
+      <div id="progress-bar"></div>
+    </div>
+    <div id="timer-text">Sisa waktu: 10d | 0 / 20 Tap</div>
+  </div>
+
+  <div id="catch-toast">
+    <div id="catch-emoji">🐟</div>
+    <div id="catch-title">DAPAT IKAN!</div>
+    <div id="catch-sub">Budi dapat Ikan Paus</div>
+  </div>
+
+  <div class="gift-legend">
+    <span>🌹 1 Koin: Hiu/Gurita</span>
+    <span>🍩 10+ Koin: Paus Emas</span>
+    <span>👑 100+ Koin: Naga Laut</span>
+  </div>
+
+  <div id="sim-controls">
+    <button id="btn-join">+ Join</button>
+    <button id="btn-strike">Strike</button>
+    <button id="btn-tap">❤️ Tap</button>
+    <button id="btn-gift">🎁 Gift</button>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const anglersLayer = document.getElementById('anglers-layer');
+  const strikePanel = document.getElementById('strike-panel');
+  const strikeHeading = document.getElementById('strike-heading');
+  const progressBar = document.getElementById('progress-bar');
+  const timerText = document.getElementById('timer-text');
+  const strikeUserEl = document.getElementById('strike-user');
+  const catchToast = document.getElementById('catch-toast');
+  const giftBanner = document.getElementById('gift-banner');
+  const lbList = document.getElementById('lb-list');
+  const btnSound = document.getElementById('btn-sound');
+  const btnReset = document.getElementById('btn-reset');
+
+  // --- LOCALSTORAGE LEADERBOARD ---
+  const STORAGE_KEY = 'mancing_tiktok_scores_v1';
+  let scoreDB = {}; // { [nameLower]: { name, score, avatarUrl } }
+
+  function loadScores() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) scoreDB = JSON.parse(saved);
+    } catch (e) { scoreDB = {}; }
+  }
+
+  function saveScores() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(scoreDB));
+    } catch (e) {}
+  }
+
+  function recordScore(name, addPts, avatarUrl = '') {
+    const key = name.toLowerCase();
+    if (!scoreDB[key]) {
+      scoreDB[key] = { name, score: 0, avatarUrl: avatarUrl || '' };
+    }
+    scoreDB[key].name = name;
+    scoreDB[key].score += addPts;
+    if (avatarUrl) scoreDB[key].avatarUrl = avatarUrl;
+    saveScores();
+    updateLeaderboard();
+  }
+
+  loadScores();
+
+  // --- ENGINE AUDIO (WEB AUDIO API) ---
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone(freq, type, duration, vol = 0.12, endFreq = null) {
+    if (!soundEnabled) return;
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + duration);
+    }
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  const SFX = {
+    join() { playTone(420, 'sine', 0.12, 0.1, 680); },
+    tap() { playTone(580 + Math.random() * 140, 'triangle', 0.06, 0.08, 820); },
+    strike(isLegendary = false) {
+      if (isLegendary) {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'sawtooth', 0.18, 0.1), i * 80));
+      } else {
+        playTone(320, 'square', 0.12, 0.08, 520);
+        setTimeout(() => playTone(440, 'square', 0.16, 0.08, 660), 110);
+      }
+    },
+    gift() {
+      [660, 880, 1100].forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.18, 0.12), i * 70));
+    },
+    win() {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.22, 0.14), i * 95));
+    },
+    lose() {
+      playTone(320, 'sawtooth', 0.22, 0.1, 180);
+      setTimeout(() => playTone(200, 'sawtooth', 0.3, 0.1, 110), 180);
+    }
+  };
+
+  btnSound.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    btnSound.textContent = soundEnabled ? '🔊 ON' : '🔇 OFF';
+    if (soundEnabled) SFX.join();
+  });
+
+  btnReset.addEventListener('click', () => {
+    scoreDB = {};
+    saveScores();
+    anglers.forEach(a => a.score = 0);
+    updateLeaderboard();
+    showGiftBanner('🗑️ Leaderboard direset!');
+  });
+
+  // --- DATA IKAN ---
+  const FISH_TYPES = [
+    { name: 'Ikan Teri', emoji: '🐟', pts: 10, target: 10 },
+    { name: 'Ikan Lele', emoji: '🐠', pts: 20, target: 15 },
+    { name: 'Gurita', emoji: '🐙', pts: 35, target: 22 },
+    { name: 'Ikan Hiu', emoji: '🦈', pts: 60, target: 30 },
+    { name: 'Paus Emas', emoji: '🐋', pts: 100, target: 40 },
+    { name: 'Sepatu Butut', emoji: '🥾', pts: 5, target: 8 }
+  ];
+
+  const GIFT_FISH = {
+    rare: [
+      { name: 'Gurita Raja', emoji: '🐙', pts: 50, target: 20 },
+      { name: 'Ikan Hiu Putih', emoji: '🦈', pts: 80, target: 25 }
+    ],
+    epic: { name: 'Paus Emas', emoji: '🐋', pts: 150, target: 30 },
+    legend: { name: 'Naga Laut', emoji: '🐉', pts: 500, target: 45 }
+  };
+
+  const MAX_ANGLERS = 5;
+  const SLOTS = [25, 98, 171, 244, 317];
+  let anglers = [];
+  let activeStrike = null;
+  let waveOffset = 0;
+
+  const bgFishes = Array.from({ length: 6 }, () => ({
+    x: Math.random() * 405,
+    y: 350 + Math.random() * 240,
+    speed: (0.4 + Math.random() * 0.9) * (Math.random() > 0.5 ? 1 : -1),
+    emoji: Math.random() > 0.5 ? '🐟' : '🐠',
+    size: 16 + Math.random() * 14
+  }));
+
+  function addOrFocusAngler(username, avatarUrl = '', playSfx = true) {
+    if (!username) return null;
+    const cleanName = username.slice(0, 12);
+    const existing = anglers.find(a => a.name.toLowerCase() === cleanName.toLowerCase());
+    if (existing) {
+      if (avatarUrl && !existing.avatarUrl) {
+        existing.avatarUrl = avatarUrl;
+        renderAnglers();
+      }
+      return existing;
+    }
+
+    if (anglers.length >= MAX_ANGLERS) {
+      const idxToRemove = anglers.findIndex(a => !activeStrike || activeStrike.angler.name !== a.name);
+      if (idxToRemove !== -1) anglers.splice(idxToRemove, 1);
+    }
+
+    const usedSlots = anglers.map(a => a.slotIndex);
+    let slotIndex = 0;
+    for (let i = 0; i < MAX_ANGLERS; i++) {
+      if (!usedSlots.includes(i)) { slotIndex = i; break; }
+    }
+
+    const savedData = scoreDB[cleanName.toLowerCase()];
+    const newAngler = {
+      name: cleanName,
+      score: savedData ? savedData.score : 0,
+      slotIndex,
+      avatarUrl: avatarUrl || (savedData ? savedData.avatarUrl : ''),
+      avatar: ['🤠','🧑‍🦱','👧','🧔','🧢'][Math.floor(Math.random() * 5)],
+      bobberY: 340 + Math.random() * 120
+    };
+    anglers.push(newAngler);
+    renderAnglers();
+    if (playSfx) SFX.join();
+    return newAngler;
+  }
+
+  function renderAnglers() {
+    anglersLayer.innerHTML = '';
+    anglers.forEach(a => {
+      const div = document.createElement('div');
+      div.className = 'angler' + (activeStrike && activeStrike.angler.name === a.name ? ' pulling' : '');
+      div.style.left = SLOTS[a.slotIndex] + 'px';
+      const pfpHtml = a.avatarUrl
+        ? `<img class="angler-pfp" src="${a.avatarUrl}" alt="" onerror="this.style.display='none'" />`
+        : '';
+      div.innerHTML = `
+        <div class="angler-name">${a.name}</div>
+        ${pfpHtml}
+        <div class="angler-avatar">${a.avatar}</div>
+      `;
+      anglersLayer.appendChild(div);
+    });
+    updateLeaderboard();
+  }
+
+  function updateLeaderboard() {
+    const sorted = Object.values(scoreDB).sort((a, b) => b.score - a.score).slice(0, 5);
+    if (sorted.length === 0) {
+      lbList.innerHTML = '<div style="opacity:0.7">Belum ada data</div>';
+      return;
+    }
+    lbList.innerHTML = sorted.map((a, i) => {
+      const pfp = a.avatarUrl
+        ? `<img class="lb-pfp" src="${a.avatarUrl}" alt="" onerror="this.style.display='none'" />`
+        : '';
+      return `
+        <div class="lb-item">
+          <div class="lb-left">
+            <span>${i + 1}.</span>
+            ${pfp}
+            <span class="lb-name">${a.name}</span>
+          </div>
+          <span style="color:#2ed573;font-weight:bold">${a.score}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function triggerStrike(specificAngler = null, customFish = null, isLegendary = false) {
+    if (activeStrike || anglers.length === 0) return;
+    const angler = specificAngler || anglers[Math.floor(Math.random() * anglers.length)];
+    const fish = customFish || FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
+
+    activeStrike = {
+      angler,
+      fish,
+      taps: 0,
+      target: fish.target,
+      timeLeft: isLegendary ? 15 : 10
+    };
+
+    strikeUserEl.textContent = angler.name;
+    strikeHeading.textContent = isLegendary
+      ? `👑 ${fish.name.toUpperCase()}! TAP-TAP! 👑`
+      : '🔥 STRIKE! TAP-TAP LAYAR! 🔥';
+    strikePanel.classList.toggle('legendary', isLegendary);
+    strikePanel.style.display = 'block';
+    updateStrikeUI();
+    renderAnglers();
+    SFX.strike(isLegendary);
+
+    activeStrike.timerId = setInterval(() => {
+      if (!activeStrike) return;
+      activeStrike.timeLeft -= 1;
+      updateStrikeUI();
+      if (activeStrike.timeLeft <= 0) finishStrike(false);
+    }, 1000);
+  }
+
+  function handleGift(username, giftName = 'Gift', coinValue = 1, avatarUrl = '') {
+    const angler = addOrFocusAngler(username, avatarUrl, false);
+    showGiftBanner(`🎁 ${angler.name} kirim ${giftName} (${coinValue} koin)!`);
+    SFX.gift();
+
+    for (let i = 0; i < 6; i++) setTimeout(() => spawnFloatingIcon('🎁'), i * 100);
+
+    if (activeStrike) {
+      const boostTaps = Math.max(5, Math.min(20, coinValue));
+      addTap(boostTaps);
+      return;
+    }
+
+    if (coinValue >= 100) {
+      triggerStrike(angler, GIFT_FISH.legend, true);
+    } else if (coinValue >= 10) {
+      triggerStrike(angler, GIFT_FISH.epic, true);
+    } else {
+      const rareFish = GIFT_FISH.rare[Math.floor(Math.random() * GIFT_FISH.rare.length)];
+      triggerStrike(angler, rareFish, false);
+    }
+  }
+
+  let giftBannerTimer = null;
+  function showGiftBanner(text) {
+    giftBanner.textContent = text;
+    giftBanner.classList.add('show');
+    clearTimeout(giftBannerTimer);
+    giftBannerTimer = setTimeout(() => giftBanner.classList.remove('show'), 3200);
+  }
+
+  function addTap(count = 1) {
+    spawnFloatingIcon(['❤️','💖','✨','🔥'][Math.floor(Math.random() * 4)]);
+    SFX.tap();
+    if (!activeStrike) return;
+    activeStrike.taps += count;
+    updateStrikeUI();
+
+    if (activeStrike.taps >= activeStrike.target) finishStrike(true);
+  }
+
+  function updateStrikeUI() {
+    if (!activeStrike) return;
+    const pct = Math.min(100, (activeStrike.taps / activeStrike.target) * 100);
+    progressBar.style.width = pct + '%';
+    timerText.textContent = `Sisa waktu: ${activeStrike.timeLeft}d | ${activeStrike.taps} / ${activeStrike.target} Tap`;
+  }
+
+  function finishStrike(success) {
+    clearInterval(activeStrike.timerId);
+    const { angler, fish } = activeStrike;
+
+    if (success) {
+      angler.score += fish.pts;
+      recordScore(angler.name, fish.pts, angler.avatarUrl);
+      SFX.win();
+      showToast(fish.emoji, `BERHASIL! +${fish.pts} POIN`, `${angler.name} dapat ${fish.name}!`);
+    } else {
+      SFX.lose();
+      showToast('💨', 'TALI PUTUS!', `${fish.name} lepas dari ${angler.name}`);
+    }
+
+    activeStrike = null;
+    strikePanel.style.display = 'none';
+    renderAnglers();
+  }
+
+  function showToast(emoji, title, sub) {
+    document.getElementById('catch-emoji').textContent = emoji;
+    document.getElementById('catch-title').textContent = title;
+    document.getElementById('catch-sub').textContent = sub;
+    catchToast.classList.add('show');
+    setTimeout(() => catchToast.classList.remove('show'), 2500);
+  }
+
+  function spawnFloatingIcon(icon) {
+    const el = document.createElement('div');
+    el.className = 'float-tap';
+    el.textContent = icon;
+    el.style.left = (40 + Math.random() * 320) + 'px';
+    el.style.bottom = (130 + Math.random() * 60) + 'px';
+    document.getElementById('game-container').appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  }
+
+  setInterval(() => {
+    if (!activeStrike && anglers.length > 0 && Math.random() < 0.7) triggerStrike();
+  }, 12000);
+
+  function drawLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    waveOffset += 0.04;
+
+    bgFishes.forEach(f => {
+      f.x += f.speed;
+      if (f.x > 440) f.x = -30;
+      if (f.x < -30) f.x = 440;
+      ctx.save();
+      ctx.font = `${f.size}px Arial`;
+      ctx.translate(f.x, f.y);
+      if (f.speed > 0) ctx.scale(-1, 1);
+      ctx.globalAlpha = 0.75;
+      ctx.fillText(f.emoji, 0, 0);
+      ctx.restore();
+    });
+
+    anglers.forEach(a => {
+      const startX = SLOTS[a.slotIndex] + 45;
+      const startY = 235;
+      const isPulling = activeStrike && activeStrike.angler.name === a.name;
+      const bobY = a.bobberY + Math.sin(waveOffset * (isPulling ? 5 : 1.5) + a.slotIndex) * (isPulling ? 12 : 4);
+      const bobX = startX + 18 + (isPulling ? Math.sin(waveOffset * 8) * 10 : 0);
+
+      ctx.strokeStyle = '#d35400';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(startX - 10, startY + 10);
+      ctx.lineTo(startX + 18, startY - 18);
+      ctx.stroke();
+
+      ctx.strokeStyle = isPulling ? '#ff4757' : 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = isPulling ? 2 : 1.2;
+      ctx.beginPath();
+      ctx.moveTo(startX + 18, startY - 18);
+      ctx.lineTo(bobX, bobY);
+      ctx.stroke();
+
+      ctx.fillStyle = isPulling ? '#ff4757' : '#ffffff';
+      ctx.beginPath();
+      ctx.arc(bobX, bobY, isPulling ? 7 : 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#c0392b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    requestAnimationFrame(drawLoop);
+  }
+  drawLoop();
+
+  // --- KONEKSI WEBSOCKET TIKFINITY ---
+  function connectTikFinity() {
+    const wsDot = document.getElementById('ws-dot');
+    const wsText = document.getElementById('ws-text');
+    try {
+      const ws = new WebSocket('ws://localhost:21213/');
+      ws.onopen = () => {
+        wsDot.classList.add('connected');
+        wsText.textContent = 'TikFinity Terhubung';
+      };
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          const data = msg.data || {};
+          const user = data.nickname || data.uniqueId;
+          const avatarUrl = data.profilePictureUrl || '';
+
+          if (msg.event === 'member' || msg.event === 'chat') {
+            addOrFocusAngler(user, avatarUrl);
+          }
+          if (msg.event === 'like') {
+            addTap(data.likeCount || 1);
+          }
+          if (msg.event === 'gift') {
+            const coinTotal = (data.diamondCount || 1) * (data.repeatCount || 1);
+            const giftName = data.giftName || 'Gift';
+            handleGift(user, giftName, coinTotal, avatarUrl);
+          }
+        } catch (e) {}
+      };
+      ws.onclose = () => {
+        wsDot.classList.remove('connected');
+        wsText.textContent = 'Mode Simulasi';
+        setTimeout(connectTikFinity, 5000);
+      };
+    } catch (e) {}
+  }
+  connectTikFinity();
+
+  // --- TOMBOL SIMULASI ---
+  const dummyNames = ['Budi', 'Siti', 'Rizky', 'Ayu', 'Doni', 'Agus', 'Wulan'];
+  let dummyIdx = 0;
+  const dummyGifts = [
+    { name: 'Mawar', coins: 1 },
+    { name: 'Donat', coins: 30 },
+    { name: 'Mahkota', coins: 100 }
+  ];
+  let giftIdx = 0;
+
+  document.getElementById('btn-join').addEventListener('click', () => {
+    const name = dummyNames[dummyIdx % dummyNames.length] + (dummyIdx >= dummyNames.length ? dummyIdx : '');
+    const dummyPfp = `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`;
+    dummyIdx++;
+    addOrFocusAngler(name, dummyPfp);
+  });
+  document.getElementById('btn-strike').addEventListener('click', () => {
+    if (anglers.length === 0) addOrFocusAngler('Pemain1');
+    triggerStrike();
+  });
+  document.getElementById('btn-tap').addEventListener('click', () => addTap(1));
+  document.getElementById('btn-gift').addEventListener('click', () => {
+    const g = dummyGifts[giftIdx % dummyGifts.length];
+    giftIdx++;
+    const user = anglers.length > 0 ? anglers[Math.floor(Math.random() * anglers.length)].name : 'Sultan';
+    handleGift(user, g.name, g.coins);
+  });
+
+  // Inisialisasi tampilan awal
+  addOrFocusAngler('Budi', 'https://api.dicebear.com/7.x/avataaars/svg?seed=Budi', false);
+  addOrFocusAngler('Siti', 'https://api.dicebear.com/7.x/avataaars/svg?seed=Siti', false);
+  updateLeaderboard();
+</script>
+</body>
+</html>
