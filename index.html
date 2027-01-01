@@ -740,25 +740,32 @@
         wsText.textContent = 'TikFinity Terhubung';
       };
       ws.onmessage = (event) => {
-        try {
-          const msg = JSON.parse(event.data);
-          const data = msg.data || {};
-          const user = data.nickname || data.uniqueId;
-          const avatarUrl = data.profilePictureUrl || '';
+  try {
+    const msg = JSON.parse(event.data);
+    const data = msg.data || msg || {};
+    const user = data.nickname || data.uniqueId || 'Pemancing';
+    const avatarUrl = data.profilePictureUrl || '';
+    const ev = (msg.event || msg.type || '').toLowerCase();
 
-          if (msg.event === 'member' || msg.event === 'chat') {
-            addOrFocusAngler(user, avatarUrl);
-          }
-          if (msg.event === 'like') {
-            addTap(data.likeCount || 1);
-          }
-          if (msg.event === 'gift') {
-            const coinTotal = (data.diamondCount || 1) * (data.repeatCount || 1);
-            const giftName = data.giftName || 'Gift';
-            handleGift(user, giftName, coinTotal, avatarUrl);
-          }
-        } catch (e) {}
-      };
+    if (ev === 'member') {
+      addOrFocusAngler(user, avatarUrl);
+    }
+    if (ev === 'chat' || ev === 'comment') {
+      addOrFocusAngler(user, avatarUrl);
+      // Komentar penonton juga bantu tarik ikan kalau sedang strike
+      if (activeStrike) addTap(2);
+    }
+    if (ev === 'like' || data.likeCount !== undefined) {
+      const count = Number(data.likeCount) || Number(data.likes) || 1;
+      addTap(Math.max(1, count));
+    }
+    if (ev === 'gift') {
+      const coinTotal = (data.diamondCount || 1) * (data.repeatCount || 1);
+      const giftName = data.giftName || 'Gift';
+      handleGift(user, giftName, coinTotal, avatarUrl);
+    }
+  } catch (e) {}
+};
       ws.onclose = () => {
         wsDot.classList.remove('connected');
         wsText.textContent = 'Mode Simulasi';
