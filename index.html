@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Mancing Interaktif</title>
+  <title>Live Mancing Empang Interaktif</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
@@ -20,24 +20,53 @@
       position: relative;
       width: 405px;
       height: 720px;
-      background: linear-gradient(180deg, #4facfe 0%, #89f7fe 40%, #1e6091 40.5%, #0a2440 100%);
+      /* Latar rumput hijau sekeliling empang */
+      background: radial-gradient(circle at 50% 48%, #4ea832 0%, #2d6a1f 65%, #1d4a13 100%);
       overflow: hidden;
       border: 3px solid #1f3b5c;
       border-radius: 16px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     }
 
+    /* Empang / Kolam di Tengah */
+    .pond-border {
+      position: absolute;
+      top: 155px; left: 52px;
+      width: 301px; height: 420px;
+      background: #8b6f47;
+      border-radius: 48px;
+      padding: 10px;
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.5), 0 8px 20px rgba(0,0,0,0.35);
+      z-index: 1;
+    }
+    .pond-water {
+      width: 100%; height: 100%;
+      background: radial-gradient(ellipse at center, #29b6f6 0%, #0277bd 55%, #014f86 100%);
+      border-radius: 38px;
+      box-shadow: inset 0 0 25px rgba(0,0,0,0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    /* Efek riak air halus */
+    .pond-water::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.12) 0%, transparent 45%),
+                  radial-gradient(circle at 70% 70%, rgba(255,255,255,0.08) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
     .hud-top {
       position: absolute;
-      top: 12px; left: 12px; right: 12px;
+      top: 10px; left: 10px; right: 10px;
       display: flex; justify-content: space-between; align-items: flex-start;
-      z-index: 10; pointer-events: none;
+      z-index: 15; pointer-events: none;
     }
-    .status-wrap { display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+    .status-wrap { display: flex; flex-direction: column; gap: 4px; pointer-events: auto; }
     .status-badge {
-      background: rgba(0,0,0,0.55);
-      padding: 6px 12px; border-radius: 20px;
-      font-size: 12px; font-weight: bold;
+      background: rgba(0,0,0,0.62);
+      padding: 5px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: bold;
       display: flex; align-items: center; gap: 6px;
       backdrop-filter: blur(4px);
     }
@@ -45,122 +74,94 @@
     .dot.connected { background: #2ed573; box-shadow: 0 0 8px #2ed573; }
 
     #ws-debug {
-      font-size: 10px;
-      background: rgba(0,0,0,0.55);
-      padding: 3px 8px;
+      font-size: 9.5px;
+      background: rgba(0,0,0,0.6);
+      padding: 2px 8px;
       border-radius: 10px;
       color: #ffd166;
       width: fit-content;
     }
 
-    .mini-btns { display: flex; gap: 5px; }
+    .mini-btns { display: flex; gap: 4px; }
     .mini-btn {
-      background: rgba(0,0,0,0.55);
+      background: rgba(0,0,0,0.62);
       color: #fff; border: 1px solid rgba(255,255,255,0.25);
-      padding: 4px 8px; border-radius: 14px;
-      font-size: 10px; font-weight: bold; cursor: pointer;
-      backdrop-filter: blur(4px);
+      padding: 3px 7px; border-radius: 12px;
+      font-size: 9.5px; font-weight: bold; cursor: pointer;
     }
-    .mini-btn:hover { background: rgba(0,0,0,0.75); }
 
     .leaderboard {
-      background: rgba(0,0,0,0.55);
-      padding: 8px 10px; border-radius: 12px;
-      font-size: 11px; width: 162px;
+      background: rgba(0,0,0,0.62);
+      padding: 6px 8px; border-radius: 10px;
+      font-size: 10px; width: 150px;
       backdrop-filter: blur(4px);
     }
-    .leaderboard h4 { margin-bottom: 4px; color: #ffd166; font-size: 11px; }
+    .leaderboard h4 { margin-bottom: 3px; color: #ffd166; font-size: 10px; }
     .lb-item {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 3px; gap: 4px;
+      margin-bottom: 2px; gap: 4px;
     }
-    .lb-left { display: flex; align-items: center; gap: 4px; overflow: hidden; }
+    .lb-left { display: flex; align-items: center; gap: 3px; overflow: hidden; }
     .lb-pfp {
-      width: 16px; height: 16px; border-radius: 50%;
+      width: 14px; height: 14px; border-radius: 50%;
       object-fit: cover; border: 1px solid #ffd166; flex-shrink: 0;
     }
-    .lb-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92px; }
+    .lb-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 85px; }
 
     #gift-banner {
       position: absolute;
-      top: 104px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      top: 96px; left: 50%; transform: translateX(-50%) translateY(-20px);
       background: linear-gradient(90deg, #ff9f43, #ee5253);
       border: 2px solid #fff;
       border-radius: 24px;
-      padding: 6px 16px;
-      font-size: 12px; font-weight: bold;
+      padding: 5px 14px;
+      font-size: 11.5px; font-weight: bold;
       white-space: nowrap;
       z-index: 35;
       opacity: 0; pointer-events: none;
       transition: all 0.3s ease;
       box-shadow: 0 6px 20px rgba(0,0,0,0.45);
     }
-    #gift-banner.show {
-      opacity: 1; transform: translateX(-50%) translateY(0);
-    }
+    #gift-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .sun {
-      position: absolute; top: 40px; right: 40px;
-      width: 60px; height: 60px; border-radius: 50%;
-      background: radial-gradient(circle, #fff7ad, #ffa900);
-      box-shadow: 0 0 40px #ffa900;
-    }
-
-    .dock {
-      position: absolute;
-      top: 255px; left: 0; width: 100%; height: 22px;
-      background: repeating-linear-gradient(90deg, #6f4e37 0px, #6f4e37 38px, #4e3629 38px, #4e3629 40px);
-      border-top: 4px solid #8b5a2b;
-      box-shadow: 0 6px 10px rgba(0,0,0,0.4);
-      z-index: 3;
-    }
-    .dock-pole {
-      position: absolute; top: 277px; width: 14px; height: 60px;
-      background: #4e3629; z-index: 2;
-    }
-
-    /* Layer Kepala/Avatar Pemancing */
+    /* Layer 14 Pemancing Keliling Empang */
     #anglers-layer {
-      position: absolute; top: 175px; left: 0; width: 100%; height: 95px;
-      z-index: 4;
+      position: absolute; inset: 0;
+      z-index: 6; pointer-events: none;
     }
     .angler {
       position: absolute;
-      bottom: 12px;
-      width: 66px;
-      text-align: center;
-      transition: left 0.4s ease;
+      width: 56px;
+      transform: translate(-50%, -50%);
       display: flex; flex-direction: column; align-items: center;
+      transition: opacity 0.3s ease;
     }
     .angler-name {
-      background: rgba(0,0,0,0.75);
-      color: #fff; font-size: 9.5px; font-weight: bold;
-      padding: 2px 7px; border-radius: 8px;
+      background: rgba(0,0,0,0.78);
+      color: #fff; font-size: 8.5px; font-weight: bold;
+      padding: 1px 5px; border-radius: 6px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      max-width: 68px; margin-bottom: 4px;
+      max-width: 58px; margin-bottom: 2px;
     }
     .head-circle {
-      width: 46px; height: 46px;
+      width: 36px; height: 36px;
       border-radius: 50%;
-      border: 3px solid #ffd166;
+      border: 2.5px solid #ffd166;
       overflow: hidden;
       background: #1e293b;
       display: flex; justify-content: center; align-items: center;
-      font-size: 18px; font-weight: bold; color: #fff;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      font-size: 14px; font-weight: bold; color: #fff;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.5);
     }
-    .head-circle img {
-      width: 100%; height: 100%; object-fit: cover;
-    }
+    .head-circle img { width: 100%; height: 100%; object-fit: cover; }
     .angler.pulling .head-circle {
       border-color: #ff4757;
-      box-shadow: 0 0 14px rgba(255, 71, 87, 0.9);
+      box-shadow: 0 0 14px rgba(255, 71, 87, 0.95);
       animation: shakeHead 0.16s infinite alternate;
     }
     @keyframes shakeHead {
-      from { transform: rotate(-10deg) translateY(-3px); }
-      to { transform: rotate(10deg) translateY(0px); }
+      from { transform: scale(1.1) rotate(-10deg); }
+      to { transform: scale(1.1) rotate(10deg); }
     }
 
     canvas#game-canvas {
@@ -168,88 +169,88 @@
       z-index: 5; pointer-events: none;
     }
 
+    /* Indikator Tarik Melayang di Atas Kepala Pemancing */
     #strike-panel {
       position: absolute;
-      bottom: 92px; left: 50%; transform: translateX(-50%);
-      width: 88%;
-      background: rgba(0,0,0,0.78);
+      width: 155px;
+      background: rgba(0,0,0,0.86);
       border: 2px solid #ffd166;
-      border-radius: 16px;
-      padding: 12px;
+      border-radius: 10px;
+      padding: 6px 8px;
       text-align: center;
-      z-index: 20;
+      z-index: 25;
       display: none;
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(4px);
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
     #strike-panel.legendary {
       border-color: #ff9f43;
-      box-shadow: 0 0 25px rgba(255, 159, 67, 0.7);
+      box-shadow: 0 0 18px rgba(255, 159, 67, 0.85);
     }
-    #strike-panel h2 { color: #ffd166; font-size: 16px; animation: pulse 0.5s infinite alternate; }
-    #strike-panel p { font-size: 13px; margin: 4px 0 8px; }
+    #strike-panel h2 { color: #ffd166; font-size: 11px; animation: pulse 0.5s infinite alternate; }
+    #strike-panel p { font-size: 9.5px; margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .progress-wrap {
-      width: 100%; height: 22px; background: #2c3e50;
-      border-radius: 11px; overflow: hidden; border: 2px solid #fff;
+      width: 100%; height: 12px; background: #2c3e50;
+      border-radius: 6px; overflow: hidden; border: 1.5px solid #fff;
     }
     #progress-bar {
       height: 100%; width: 0%;
       background: linear-gradient(90deg, #ff9f43, #2ed573);
       transition: width 0.05s linear;
     }
-    #timer-text { font-size: 12px; color: #ffd166; margin-top: 6px; font-weight: bold; }
+    #timer-text { font-size: 9px; color: #ffd166; margin-top: 3px; font-weight: bold; }
 
-    @keyframes pulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.04); }
-    }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.04); } }
 
     #catch-toast {
       position: absolute;
-      top: 42%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+      top: 45%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
       background: linear-gradient(135deg, #1e3799, #0c2461);
       border: 3px solid #ffd166;
-      border-radius: 18px; padding: 16px 22px;
+      border-radius: 18px; padding: 14px 20px;
       text-align: center; z-index: 30;
       opacity: 0; pointer-events: none;
       transition: all 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
       box-shadow: 0 10px 30px rgba(0,0,0,0.6);
     }
-    #catch-toast.show {
-      opacity: 1; transform: translate(-50%, -50%) scale(1);
-    }
-    #catch-emoji { font-size: 46px; }
-    #catch-title { font-size: 16px; font-weight: bold; color: #ffd166; margin-top: 4px; }
-    #catch-sub { font-size: 13px; margin-top: 2px; }
+    #catch-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #catch-emoji { font-size: 42px; }
+    #catch-title { font-size: 15px; font-weight: bold; color: #ffd166; margin-top: 4px; }
+    #catch-sub { font-size: 12px; margin-top: 2px; }
 
     .float-tap {
-      position: absolute; font-size: 20px; pointer-events: none;
+      position: absolute; font-size: 18px; pointer-events: none;
       z-index: 25; animation: floatUp 0.8s ease-out forwards;
     }
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-70px) scale(1.4); }
+      100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
     }
 
     #sim-controls {
-      position: absolute; bottom: 10px; left: 10px; right: 10px;
+      position: absolute; bottom: 8px; left: 8px; right: 8px;
       display: flex; gap: 5px; z-index: 50;
     }
     #sim-controls button {
-      flex: 1; padding: 8px 4px; border: none; border-radius: 8px;
+      flex: 1; padding: 7px 4px; border: none; border-radius: 8px;
       font-size: 11px; font-weight: bold; cursor: pointer;
-      color: #fff; background: #2c3e50; opacity: 0.92;
+      color: #fff; opacity: 0.92;
     }
     #sim-controls button:hover { opacity: 1; }
-    #btn-join { background: #0984e3 !important; }
-    #btn-tap { background: #e84393 !important; }
-    #btn-strike { background: #d63031 !important; }
-    #btn-gift { background: #e67e22 !important; }
+    #btn-join { background: #0984e3; }
+    #btn-tap { background: #e84393; }
+    #btn-strike { background: #d63031; }
+    #btn-gift { background: #e67e22; }
   </style>
 </head>
 <body>
 
 <div id="game-container">
-  <div class="sun"></div>
+  <div class="pond-border">
+    <div class="pond-water"></div>
+  </div>
 
   <div class="hud-top">
     <div class="status-wrap">
@@ -257,7 +258,7 @@
         <div class="dot" id="ws-dot"></div>
         <span id="ws-text">Mode Simulasi</span>
       </div>
-      <div id="ws-debug">Event: -</div>
+      <div id="ws-debug">Event: - | Slot: 0/14</div>
       <div class="mini-btns">
         <button class="mini-btn" id="btn-sound">🔊 ON</button>
         <button class="mini-btn" id="btn-reset">🗑️ Reset Skor</button>
@@ -271,21 +272,16 @@
 
   <div id="gift-banner">🎉 Ada ikan spesial muncul!</div>
 
-  <div class="dock"></div>
-  <div class="dock-pole" style="left: 40px;"></div>
-  <div class="dock-pole" style="left: 195px;"></div>
-  <div class="dock-pole" style="left: 350px;"></div>
-
-  <div id="anglers-layer"></div>
   <canvas id="game-canvas" width="405" height="720"></canvas>
+  <div id="anglers-layer"></div>
 
   <div id="strike-panel">
-    <h2 id="strike-heading">🎣 AYO TARIK IKANNYA! 🎣</h2>
-    <p><b id="strike-user">Pemancing</b> dapat tarikan ikan!</p>
+    <h2 id="strike-heading">🎣 AYO TARIK! 🎣</h2>
+    <p><b id="strike-user">Pemancing</b> dapat tarikan!</p>
     <div class="progress-wrap">
       <div id="progress-bar"></div>
     </div>
-    <div id="timer-text">Sisa waktu: 15d | 0 / 10 Tarikan</div>
+    <div id="timer-text">15d | 0 / 10 Tarikan</div>
   </div>
 
   <div id="catch-toast">
@@ -320,8 +316,22 @@
 
   const AVATAR_BG = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22'];
 
+  // --- 14 SLOT KELILING EMPANG ---
+  const POND_CENTER = { x: 202, y: 365 };
+  const SLOTS = [
+    // Tepi Atas (4)
+    { x: 105, y: 138 }, { x: 170, y: 138 }, { x: 235, y: 138 }, { x: 300, y: 138 },
+    // Tepi Kanan (3)
+    { x: 374, y: 245 }, { x: 374, y: 355 }, { x: 374, y: 465 },
+    // Tepi Bawah (4)
+    { x: 300, y: 590 }, { x: 235, y: 590 }, { x: 170, y: 590 }, { x: 105, y: 590 },
+    // Tepi Kiri (3)
+    { x: 31, y: 465 }, { x: 31, y: 355 }, { x: 31, y: 245 }
+  ];
+  const MAX_ANGLERS = SLOTS.length;
+
   // --- LOCALSTORAGE LEADERBOARD ---
-  const STORAGE_KEY = 'mancing_tiktok_scores_v1';
+  const STORAGE_KEY = 'mancing_empang_scores_v1';
   let scoreDB = {};
 
   function loadScores() {
@@ -330,11 +340,9 @@
       if (saved) scoreDB = JSON.parse(saved);
     } catch (e) { scoreDB = {}; }
   }
-
   function saveScores() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(scoreDB)); } catch (e) {}
   }
-
   function recordScore(name, addPts, avatarUrl = '') {
     const key = name.toLowerCase();
     if (!scoreDB[key]) scoreDB[key] = { name, score: 0, avatarUrl: avatarUrl || '' };
@@ -344,7 +352,6 @@
     saveScores();
     updateLeaderboard();
   }
-
   loadScores();
 
   // --- ENGINE AUDIO (WEB AUDIO API) ---
@@ -355,7 +362,6 @@
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
   }
-
   function playTone(freq, type, duration, vol = 0.12, endFreq = null) {
     if (!soundEnabled) return;
     initAudio();
@@ -371,55 +377,50 @@
     osc.start();
     osc.stop(audioCtx.currentTime + duration);
   }
-
   const SFX = {
-    join() { playTone(420, 'sine', 0.12, 0.1, 680); },
-    tap() { playTone(580 + Math.random() * 140, 'triangle', 0.06, 0.08, 820); },
+    join() { playTone(420, 'sine', 0.12, 0.08, 680); },
+    tap() { playTone(580 + Math.random() * 140, 'triangle', 0.06, 0.07, 820); },
     strike(isLegendary = false) {
       if (isLegendary) {
-        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'sawtooth', 0.18, 0.1), i * 80));
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'sawtooth', 0.18, 0.09), i * 80));
       } else {
-        playTone(320, 'square', 0.12, 0.08, 520);
-        setTimeout(() => playTone(440, 'square', 0.16, 0.08, 660), 110);
+        playTone(320, 'square', 0.12, 0.07, 520);
+        setTimeout(() => playTone(440, 'square', 0.16, 0.07, 660), 110);
       }
     },
     gift() {
-      [660, 880, 1100].forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.18, 0.12), i * 70));
+      [660, 880, 1100].forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.18, 0.11), i * 70));
     },
     win() {
-      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.22, 0.14), i * 95));
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.22, 0.13), i * 95));
     },
     lose() {
-      playTone(320, 'sawtooth', 0.22, 0.1, 180);
-      setTimeout(() => playTone(200, 'sawtooth', 0.3, 0.1, 110), 180);
+      playTone(320, 'sawtooth', 0.22, 0.09, 180);
+      setTimeout(() => playTone(200, 'sawtooth', 0.3, 0.09, 110), 180);
     }
   };
 
-  // --- ENGINE SUARA PEMANDU (PILIH SUARA PALING NATURAL) ---
+  // --- ENGINE SUARA PEMANDU (PILIH SUARA NATURAL) ---
   let indoVoice = null;
-
   function loadBestVoice() {
     const voices = window.speechSynthesis.getVoices();
-    // Prioritaskan suara Natural / Google / Microsoft Gadis atau Ardi (Bahasa Indonesia)
     indoVoice =
       voices.find(v => v.lang.startsWith('id') && /google|natural|neural|gadis|ardi/i.test(v.name)) ||
       voices.find(v => v.lang.startsWith('id')) ||
       null;
   }
-
   if ('speechSynthesis' in window) {
     loadBestVoice();
     window.speechSynthesis.onvoiceschanged = loadBestVoice;
   }
-
   function speakText(text) {
     if (!soundEnabled || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     if (indoVoice) utter.voice = indoVoice;
     utter.lang = 'id-ID';
-    utter.rate = 1.02;  // Tempo natural seperti orang ngobrol
-    utter.pitch = 1.0;  // Nada suara asli
+    utter.rate = 1.05;
+    utter.pitch = 1.0;
     utter.volume = 1.0;
     window.speechSynthesis.speak(utter);
   }
@@ -443,7 +444,7 @@
     showGiftBanner('🗑️ Leaderboard direset!');
   });
 
-  // --- DATA IKAN (Target lebih ringan) ---
+  // --- DATA IKAN ---
   const FISH_TYPES = [
     { name: 'Ikan Teri', emoji: '🐟', pts: 10, target: 6 },
     { name: 'Ikan Lele', emoji: '🐠', pts: 20, target: 10 },
@@ -452,7 +453,6 @@
     { name: 'Paus Emas', emoji: '🐋', pts: 100, target: 28 },
     { name: 'Sepatu Butut', emoji: '🥾', pts: 5, target: 5 }
   ];
-
   const GIFT_FISH = {
     rare: [
       { name: 'Gurita Raja', emoji: '🐙', pts: 50, target: 16 },
@@ -462,23 +462,27 @@
     legend: { name: 'Naga Laut', emoji: '🐉', pts: 500, target: 36 }
   };
 
-  const MAX_ANGLERS = 5;
-  const SLOTS = [18, 92, 166, 240, 314];
   let anglers = [];
   let activeStrike = null;
   let waveOffset = 0;
+  let lastEventLabel = '-';
 
-  const bgFishes = Array.from({ length: 6 }, () => ({
-    x: Math.random() * 405,
-    y: 350 + Math.random() * 240,
-    speed: (0.4 + Math.random() * 0.9) * (Math.random() > 0.5 ? 1 : -1),
-    emoji: Math.random() > 0.5 ? '🐟' : '🐠',
-    size: 16 + Math.random() * 14
+  const bgFishes = Array.from({ length: 8 }, () => ({
+    x: 90 + Math.random() * 220,
+    y: 200 + Math.random() * 320,
+    vx: (0.4 + Math.random() * 0.7) * (Math.random() > 0.5 ? 1 : -1),
+    vy: (0.2 + Math.random() * 0.4) * (Math.random() > 0.5 ? 1 : -1),
+    emoji: Math.random() > 0.4 ? '🐟' : '🐠',
+    size: 14 + Math.random() * 12
   }));
+
+  function updateDebugUI() {
+    wsDebug.textContent = `Event: ${lastEventLabel} | Slot: ${anglers.length}/${MAX_ANGLERS}`;
+  }
 
   function addOrFocusAngler(username, avatarUrl = '', playSfx = true) {
     if (!username) return null;
-    const cleanName = username.slice(0, 12);
+    const cleanName = username.slice(0, 10);
     const existing = anglers.find(a => a.name.toLowerCase() === cleanName.toLowerCase());
     if (existing) {
       if (avatarUrl && !existing.avatarUrl) {
@@ -499,6 +503,11 @@
       if (!usedSlots.includes(i)) { slotIndex = i; break; }
     }
 
+    const pos = SLOTS[slotIndex];
+    const ratio = 0.42 + Math.random() * 0.25;
+    const bobberX = pos.x + (POND_CENTER.x - pos.x) * ratio;
+    const bobberY = pos.y + (POND_CENTER.y - pos.y) * ratio;
+
     const savedData = scoreDB[cleanName.toLowerCase()];
     const newAngler = {
       name: cleanName,
@@ -506,23 +515,24 @@
       slotIndex,
       avatarUrl: avatarUrl || (savedData ? savedData.avatarUrl : ''),
       bgColor: AVATAR_BG[Math.floor(Math.random() * AVATAR_BG.length)],
-      bobberY: 340 + Math.random() * 120
+      bobberX,
+      bobberY
     };
     anglers.push(newAngler);
     renderAnglers();
-    if (playSfx) {
-      SFX.join();
-      speakText(`Halo ${cleanName}`);
-    }
+    updateDebugUI();
+    if (playSfx) SFX.join();
     return newAngler;
   }
 
   function renderAnglers() {
     anglersLayer.innerHTML = '';
     anglers.forEach(a => {
+      const pos = SLOTS[a.slotIndex];
       const div = document.createElement('div');
       div.className = 'angler' + (activeStrike && activeStrike.angler.name === a.name ? ' pulling' : '');
-      div.style.left = SLOTS[a.slotIndex] + 'px';
+      div.style.left = pos.x + 'px';
+      div.style.top = pos.y + 'px';
       const initial = a.name.charAt(0).toUpperCase();
       const headInner = a.avatarUrl
         ? `<img src="${a.avatarUrl}" alt="${initial}" onerror="this.remove();" />`
@@ -576,9 +586,17 @@
     strikeUserEl.textContent = angler.name;
     strikeHeading.textContent = isLegendary
       ? `👑 ${fish.name.toUpperCase()}! 👑`
-      : '🎣 AYO TARIK IKANNYA! 🎣';
+      : '🎣 AYO TARIK! 🎣';
     strikePanel.classList.toggle('legendary', isLegendary);
     strikePanel.style.display = 'block';
+
+    // Posisikan indikator tepat di atas avatar pemancing yang strike
+    const pos = SLOTS[angler.slotIndex];
+    const clampedX = Math.max(82, Math.min(323, pos.x));
+    const panelY = pos.y < 160 ? pos.y + 92 : pos.y - 34;
+    strikePanel.style.left = clampedX + 'px';
+    strikePanel.style.top = panelY + 'px';
+
     updateStrikeUI();
     renderAnglers();
     SFX.strike(isLegendary);
@@ -632,12 +650,10 @@
       SFX.tap();
       lastTapSfx = now;
     }
-
     if (!activeStrike) return;
     const boosted = Math.max(2, count * 2);
     activeStrike.taps += boosted;
     updateStrikeUI();
-
     if (activeStrike.taps >= activeStrike.target) finishStrike(true);
   }
 
@@ -645,13 +661,12 @@
     if (!activeStrike) return;
     const pct = Math.min(100, (activeStrike.taps / activeStrike.target) * 100);
     progressBar.style.width = pct + '%';
-    timerText.textContent = `Sisa waktu: ${activeStrike.timeLeft}d | ${activeStrike.taps} / ${activeStrike.target} Tarikan`;
+    timerText.textContent = `${activeStrike.timeLeft}d | ${activeStrike.taps} / ${activeStrike.target} Tarikan`;
   }
 
   function finishStrike(success) {
     clearInterval(activeStrike.timerId);
     const { angler, fish } = activeStrike;
-
     if (success) {
       angler.score += fish.pts;
       recordScore(angler.name, fish.pts, angler.avatarUrl);
@@ -663,7 +678,6 @@
       speakText(`Yah, ikannya lepas dari ${angler.name}`);
       showToast('💨', 'TALI PUTUS!', `${fish.name} lepas dari ${angler.name}`);
     }
-
     activeStrike = null;
     strikePanel.style.display = 'none';
     renderAnglers();
@@ -681,63 +695,73 @@
     const el = document.createElement('div');
     el.className = 'float-tap';
     el.textContent = icon;
-    el.style.left = (40 + Math.random() * 320) + 'px';
-    el.style.bottom = (130 + Math.random() * 60) + 'px';
+    el.style.left = (70 + Math.random() * 260) + 'px';
+    el.style.top = (250 + Math.random() * 220) + 'px';
     document.getElementById('game-container').appendChild(el);
     setTimeout(() => el.remove(), 800);
   }
 
   setInterval(() => {
-    if (!activeStrike && anglers.length > 0 && Math.random() < 0.7) triggerStrike();
-  }, 12000);
+    if (!activeStrike && anglers.length > 0 && Math.random() < 0.75) triggerStrike();
+  }, 11000);
 
   function drawLoop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     waveOffset += 0.04;
 
     bgFishes.forEach(f => {
-      f.x += f.speed;
-      if (f.x > 440) f.x = -30;
-      if (f.x < -30) f.x = 440;
+      f.x += f.vx;
+      f.y += f.vy;
+      if (f.x < 75 || f.x > 330) f.vx *= -1;
+      if (f.y < 185 || f.y > 545) f.vy *= -1;
       ctx.save();
       ctx.font = `${f.size}px Arial`;
       ctx.translate(f.x, f.y);
-      if (f.speed > 0) ctx.scale(-1, 1);
+      if (f.vx > 0) ctx.scale(-1, 1);
       ctx.globalAlpha = 0.75;
       ctx.fillText(f.emoji, 0, 0);
       ctx.restore();
     });
 
     anglers.forEach(a => {
-      const startX = SLOTS[a.slotIndex] + 50;
-      const startY = 248;
+      const pos = SLOTS[a.slotIndex];
       const isPulling = activeStrike && activeStrike.angler.name === a.name;
-      const bobY = a.bobberY + Math.sin(waveOffset * (isPulling ? 5 : 1.5) + a.slotIndex) * (isPulling ? 12 : 4);
-      const bobX = startX + 18 + (isPulling ? Math.sin(waveOffset * 8) * 10 : 0);
 
-      // Joran pancing
+      const dx = POND_CENTER.x - pos.x;
+      const dy = POND_CENTER.y - pos.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist;
+      const uy = dy / dist;
+
+      const rodStartX = pos.x + ux * 16;
+      const rodStartY = pos.y + 6 + uy * 16;
+      const rodTipX = pos.x + ux * (isPulling ? 40 : 46);
+      const rodTipY = pos.y + 6 + uy * (isPulling ? 40 : 46);
+
+      const shake = isPulling ? Math.sin(waveOffset * 9) * 10 : Math.sin(waveOffset * 1.8 + a.slotIndex) * 3;
+      const bobX = a.bobberX + shake * (-uy);
+      const bobY = a.bobberY + shake * ux;
+
       ctx.strokeStyle = '#d35400';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
-      ctx.moveTo(startX, startY);
-      ctx.lineTo(startX + 18, startY - (isPulling ? 28 : 20));
+      ctx.moveTo(rodStartX, rodStartY);
+      ctx.lineTo(rodTipX, rodTipY);
       ctx.stroke();
 
-      // Tali pancing
-      ctx.strokeStyle = isPulling ? '#ff4757' : 'rgba(255,255,255,0.85)';
-      ctx.lineWidth = isPulling ? 2 : 1.2;
+      ctx.strokeStyle = isPulling ? '#ff4757' : 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = isPulling ? 2 : 1;
       ctx.beginPath();
-      ctx.moveTo(startX + 18, startY - (isPulling ? 28 : 20));
+      ctx.moveTo(rodTipX, rodTipY);
       ctx.lineTo(bobX, bobY);
       ctx.stroke();
 
-      // Pelampung
       ctx.fillStyle = isPulling ? '#ff4757' : '#ffffff';
       ctx.beginPath();
-      ctx.arc(bobX, bobY, isPulling ? 7 : 5, 0, Math.PI * 2);
+      ctx.arc(bobX, bobY, isPulling ? 6 : 4, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#c0392b';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
     });
 
@@ -763,7 +787,10 @@
           const user = data.nickname || data.uniqueId || 'Pemancing';
           const avatarUrl = data.profilePictureUrl || '';
 
-          if (ev) wsDebug.textContent = `Event: ${ev}` + (data.likeCount ? ` (${data.likeCount})` : '');
+          if (ev) {
+            lastEventLabel = ev + (data.likeCount ? ` (${data.likeCount})` : '');
+            updateDebugUI();
+          }
 
           if (ev === 'member') {
             addOrFocusAngler(user, avatarUrl);
@@ -793,7 +820,7 @@
   connectTikFinity();
 
   // --- TOMBOL SIMULASI ---
-  const dummyNames = ['Budi', 'Siti', 'Rizky', 'Ayu', 'Doni', 'Agus', 'Wulan'];
+  const dummyNames = ['Budi', 'Siti', 'Rizky', 'Ayu', 'Doni', 'Agus', 'Wulan', 'Eko', 'Rina', 'Joko', 'Tono', 'Dewi', 'Fajar', 'Nina'];
   let dummyIdx = 0;
   const dummyGifts = [
     { name: 'Mawar', coins: 1 },
@@ -820,9 +847,11 @@
     handleGift(user, g.name, g.coins);
   });
 
-  addOrFocusAngler('Budi', 'https://api.dicebear.com/7.x/avataaars/svg?seed=Budi', false);
-  addOrFocusAngler('Siti', 'https://api.dicebear.com/7.x/avataaars/svg?seed=Siti', false);
+  ['Budi', 'Siti', 'Rizky', 'Ayu'].forEach(n => {
+    addOrFocusAngler(n, `https://api.dicebear.com/7.x/avataaars/svg?seed=${n}`, false);
+  });
   updateLeaderboard();
 </script>
 </body>
 </html>
+
