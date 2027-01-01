@@ -665,7 +665,8 @@
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start();
-    osc.stop(audioCtx.
+    osc.stop(audioCtx.currentTime + duration);
+  }
              
     // Pastikan audio terbuka otomatis saat layar diklik pertama kali
   window.addEventListener('pointerdown', () => initAudio(), { once: true });
