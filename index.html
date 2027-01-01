@@ -179,9 +179,9 @@
       border-radius: 11px; overflow: hidden; border: 2px solid #fff;
     }
     #progress-bar {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #ff9f43, #2ed573);
-      transition: width 0.12s ease;
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #ff9f43, #2ed573);
+  transition: width 0.05s linear;
     }
     #timer-text { font-size: 12px; color: #ffd166; margin-top: 6px; font-weight: bold; }
 
@@ -616,15 +616,26 @@
     giftBannerTimer = setTimeout(() => giftBanner.classList.remove('show'), 3200);
   }
 
-  function addTap(count = 1) {
+  let lastTapSfx = 0;
+
+function addTap(count = 1) {
+  // Batasi suara & ikon melayang biar tidak bikin browser lag
+  const now = Date.now();
+  if (now - lastTapSfx > 120) {
     spawnFloatingIcon(['❤️','💖','✨','🔥'][Math.floor(Math.random() * 4)]);
     SFX.tap();
-    if (!activeStrike) return;
-    activeStrike.taps += count;
-    updateStrikeUI();
-
-    if (activeStrike.taps >= activeStrike.target) finishStrike(true);
+    lastTapSfx = now;
   }
+
+  if (!activeStrike) return;
+
+  // Pengali 2x supaya setiap paket like yang masuk langsung terasa loncatannya
+  const boosted = Math.max(2, count * 2);
+  activeStrike.taps += boosted;
+  updateStrikeUI();
+
+  if (activeStrike.taps >= activeStrike.target) finishStrike(true);
+}
 
   function updateStrikeUI() {
     if (!activeStrike) return;
