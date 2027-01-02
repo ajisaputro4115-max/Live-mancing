@@ -586,7 +586,7 @@
     </div>
   </div>
 
-  <div id="gift-banner">🎉 Ada ikan spesial muncul!</div>
+  <div id="gift-banner">✨ Ada ikan spesial muncul!</div>
   <div id="event-badge">🔥 BABON MENGAMUK! POIN 2X (25d)</div>
 
   <div id="round-winner-modal">
@@ -605,12 +605,12 @@
   </div>
 
   <div class="ticker-wrap">
-    <div id="ticker-text">🔔 Selamat datang di Pemancingan Gratis Galatama! Komen untuk ikut mancing &amp; tap layar untuk tarik ikanmu!</div>
+    <div id="ticker-text">🔔 Selamat datang di Empang Galatama! Mancing santai &amp; cari rekor ikan terberat hari ini!</div>
   </div>
 
   <div class="info-sign">
-    <div class="sign-title">🎣 PEMANCINGAN GRATIS 🎣</div>
-    <div class="sign-sub">💬 Komen: Ikut Mancing &nbsp;|&nbsp; ❤️ Tap: Tarik &nbsp;|&nbsp; 🎁 Gift: Ikan Spesial</div>
+    <div class="sign-title">🎣 EMPANG GALATAMA 15 SLOT 🎣</div>
+    <div class="sign-sub">Mabar Mancing Santai &bull; Cari Rekor Ikan Terberat!</div>
     <div class="boss-bar-wrap">
       <span>🐉 NAGA:</span>
       <div class="boss-bar-track"><div id="boss-bar-fill"></div></div>
@@ -622,7 +622,7 @@
     <button id="btn-join">+ Join</button>
     <button id="btn-strike">Strike</button>
     <button id="btn-tap">🎣 Tarik</button>
-    <button id="btn-gift">🎁 Gift</button>
+    <button id="btn-gift">✨ Spesial</button>
     <button id="btn-event">🔥 Event</button>
   </div>
 </div>
@@ -1056,7 +1056,7 @@
       bossTapProgress = 0;
       updateBossBar();
       showGiftBanner('🐉 TARGET TERCAPAI! NAGA AIR MUNCUL!');
-      speakText('Target tap tercapai! Naga air muncul di empang!');
+      speakText('Target tercapai! Naga air muncul di empang!');
       const idle = anglers.filter(a => !isAnglerStriking(a.name));
       if (idle.length > 0 && activeStrikes.length < MAX_STRIKES) {
         const chosen = idle[Math.floor(Math.random() * idle.length)];
@@ -1280,9 +1280,9 @@
 
   function handleGift(username, giftName = 'Apresiasi', coinValue = 1, avatarUrl = '') {
     const angler = addOrFocusAngler(username, avatarUrl, false) || anglers[0];
-    showGiftBanner(`🎉 Terima kasih ${username.slice(0, 7)}!`);
+    showGiftBanner(`✨ Ikan spesial muncul untuk ${username.slice(0, 7)}!`);
     SFX.gift();
-    speakText(`Terima kasih ${username.slice(0, 7)}!`);
+    speakText(`Ada ikan spesial muncul!`);
     for (let i = 0; i < 6; i++) setTimeout(() => spawnFloatingIcon('✨'), i * 100);
 
     const existingStrike = activeStrikes.find(s => s.angler.name.toLowerCase() === username.slice(0, 7).toLowerCase());
@@ -1592,7 +1592,7 @@
   const CELETUKAN_LIST = [
     'Umpannya belum dimakan nih!',
     'Semoga narik babon hari ini.',
-    'Ayo tap-tap layarnya guys!',
+    'Semoga umpannya dimakan babon!',
     'Airnya tenang, cocok buat mancing.',
     'Jangan sampe dapet ban bekas lagi.',
     'Siapa nih yang bakal juara sesi ini?',
