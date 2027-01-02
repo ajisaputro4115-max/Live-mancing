@@ -362,37 +362,39 @@
       z-index: 5; pointer-events: none;
     }
 
-    #strike-panel {
+    /* Multi Strike Panels (Maksimal 3 Bersamaan) */
+    #strikes-layer {
+      position: absolute; inset: 0;
+      z-index: 25; pointer-events: none;
+    }
+    .strike-panel {
       position: absolute;
-      width: 152px;
+      width: 132px;
       background: rgba(0,0,0,0.9);
       border: 2px solid #ffd166;
       border-radius: 10px;
-      padding: 6px 8px;
+      padding: 5px 6px;
       text-align: center;
-      z-index: 25;
-      display: none;
       backdrop-filter: blur(5px);
       transform: translate(-50%, -100%);
-      pointer-events: none;
       box-shadow: 0 4px 14px rgba(0,0,0,0.65);
     }
-    #strike-panel.legendary {
+    .strike-panel.legendary {
       border-color: #ff9f43;
-      box-shadow: 0 0 18px rgba(255, 159, 67, 0.9);
+      box-shadow: 0 0 16px rgba(255, 159, 67, 0.9);
     }
-    #strike-panel h2 { color: #ffd166; font-size: 11px; animation: pulse 0.5s infinite alternate; }
-    #strike-panel p { font-size: 9px; margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .strike-panel h2 { color: #ffd166; font-size: 9.5px; animation: pulse 0.5s infinite alternate; }
+    .strike-panel p { font-size: 8.5px; margin: 1px 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .progress-wrap {
-      width: 100%; height: 11px; background: #2c3e50;
-      border-radius: 6px; overflow: hidden; border: 1.5px solid #fff;
+      width: 100%; height: 9px; background: #2c3e50;
+      border-radius: 6px; overflow: hidden; border: 1px solid #fff;
     }
-    #progress-bar {
+    .progress-bar-fill {
       height: 100%; width: 0%;
       background: linear-gradient(90deg, #ff9f43, #2ed573);
       transition: width 0.05s linear;
     }
-    #timer-text { font-size: 8.5px; color: #ffd166; margin-top: 3px; font-weight: bold; }
+    .timer-text { font-size: 8px; color: #ffd166; margin-top: 2px; font-weight: bold; }
 
     @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.04); } }
 
@@ -567,7 +569,7 @@
         <div class="dot" id="ws-dot"></div>
         <span id="ws-text">Mode Simulasi</span>
       </div>
-      <div id="ws-debug">Event: - | Slot: 0/15</div>
+      <div id="ws-debug">Slot: 0/15 | Antrean: 0</div>
       <div id="weather-badge">☀️ Pagi Cerah</div>
       <div id="round-badge">⏱️ Sesi: 10:00</div>
       <div class="mini-btns">
@@ -594,15 +596,7 @@
 
   <canvas id="game-canvas" width="405" height="720"></canvas>
   <div id="anglers-layer"></div>
-
-  <div id="strike-panel">
-    <h2 id="strike-heading">🎣 AYO TARIK! 🎣</h2>
-    <p><b id="strike-user">Pemancing</b> dapat tarikan!</p>
-    <div class="progress-wrap">
-      <div id="progress-bar"></div>
-    </div>
-    <div id="timer-text">10d | 0 / 12 Tarikan</div>
-  </div>
+  <div id="strikes-layer"></div>
 
   <div id="catch-toast">
     <div id="catch-emoji">🐟</div>
@@ -638,11 +632,7 @@
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
   const anglersLayer = document.getElementById('anglers-layer');
-  const strikePanel = document.getElementById('strike-panel');
-  const strikeHeading = document.getElementById('strike-heading');
-  const progressBar = document.getElementById('progress-bar');
-  const timerText = document.getElementById('timer-text');
-  const strikeUserEl = document.getElementById('strike-user');
+  const strikesLayer = document.getElementById('strikes-layer');
   const catchToast = document.getElementById('catch-toast');
   const giftBanner = document.getElementById('gift-banner');
   const eventBadge = document.getElementById('event-badge');
@@ -678,6 +668,7 @@
   const SHIRT_COLORS = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22', '#e84393'];
 
   const MAX_ANGLERS = 15;
+  const MAX_STRIKES = 3;
   const CENTER_X = 202.5;
   const CENTER_Y = 412;
   const RADIUS_X = 162;
@@ -720,7 +711,7 @@
     const w = WEATHERS[weatherIdx];
     gameContainer.className = w.className;
     weatherBadge.textContent = w.label;
-    if (!activeStrike && anglers.length > 0) {
+    if (activeStrikes.length === 0 && anglers.length > 0) {
       const a = anglers[Math.floor(Math.random() * anglers.length)];
       showSpeechBubble(a, w.line, 4500);
       speakText(w.line);
@@ -807,7 +798,7 @@
     roundBadge.textContent = `⏱️ Sesi: ${m}:${s}`;
   }, 1000);
 
-  // --- ENGINE AUDIO (SUARA AIR & SORAK DIPERKUAT + UNLOCK OTOMATIS) ---
+  // --- ENGINE AUDIO ---
   let soundEnabled = true;
   let audioCtx = null;
 
@@ -965,11 +956,13 @@
   btnReset.addEventListener('click', () => {
     scoreDB = {};
     heaviestRecord = null;
+    waitingQueue = [];
     saveScores();
     try { localStorage.removeItem(RECORD_KEY); } catch (e) {}
     anglers.forEach(a => { a.score = 0; a.streak = 0; });
     updateLeaderboard();
     updateRecordUI();
+    updateDebugUI();
     renderAnglers();
     showGiftBanner('🗑️ Skor & Rekor direset!');
   });
@@ -1015,9 +1008,9 @@
   }
 
   let anglers = [];
-  let activeStrike = null;
+  let waitingQueue = [];
+  let activeStrikes = [];
   let waveOffset = 0;
-  let lastEventLabel = '-';
 
   let eventActive = false;
   let eventTimeLeft = 0;
@@ -1064,8 +1057,9 @@
       updateBossBar();
       showGiftBanner('🐉 TARGET TERCAPAI! NAGA AIR MUNCUL!');
       speakText('Target tap tercapai! Naga air muncul di empang!');
-      if (anglers.length > 0 && !activeStrike) {
-        const chosen = anglers[Math.floor(Math.random() * anglers.length)];
+      const idle = anglers.filter(a => !isAnglerStriking(a.name));
+      if (idle.length > 0 && activeStrikes.length < MAX_STRIKES) {
+        const chosen = idle[Math.floor(Math.random() * idle.length)];
         triggerStrike(chosen, GIFT_FISH.legend, true);
       }
       return;
@@ -1083,7 +1077,11 @@
   }));
 
   function updateDebugUI() {
-    wsDebug.textContent = `Event: ${lastEventLabel} | Slot: ${anglers.length}/${MAX_ANGLERS}`;
+    wsDebug.textContent = `Slot: ${anglers.length}/${MAX_ANGLERS} | Antrean: ${waitingQueue.length}`;
+  }
+
+  function isAnglerStriking(name) {
+    return activeStrikes.some(s => s.angler.name.toLowerCase() === name.toLowerCase());
   }
 
   function addOrFocusAngler(username, avatarUrl = '', playSfx = true) {
@@ -1099,8 +1097,12 @@
     }
 
     if (anglers.length >= MAX_ANGLERS) {
-      const idxToRemove = anglers.findIndex(a => !activeStrike || activeStrike.angler.name !== a.name);
-      if (idxToRemove !== -1) anglers.splice(idxToRemove, 1);
+      const alreadyQueued = waitingQueue.some(q => q.name.toLowerCase() === cleanName.toLowerCase());
+      if (!alreadyQueued) {
+        waitingQueue.push({ name: cleanName, avatarUrl });
+        updateDebugUI();
+      }
+      return null;
     }
 
     const usedSlots = anglers.map(a => a.slotIndex);
@@ -1125,13 +1127,33 @@
     return newAngler;
   }
 
+  function rotateFromQueue() {
+    if (waitingQueue.length === 0) return;
+    const idleIdx = anglers.findIndex(a => !isAnglerStriking(a.name));
+    if (idleIdx === -1) return;
+    const next = waitingQueue.shift();
+    const removed = anglers[idleIdx];
+    const slotIndex = removed.slotIndex;
+    const savedData = scoreDB[next.name.toLowerCase()];
+    anglers[idleIdx] = {
+      name: next.name,
+      score: savedData ? savedData.score : 0,
+      streak: 0,
+      slotIndex,
+      avatarUrl: next.avatarUrl || (savedData ? savedData.avatarUrl : ''),
+      shirtColor: SHIRT_COLORS[Math.floor(Math.random() * SHIRT_COLORS.length)]
+    };
+    renderAnglers();
+    updateDebugUI();
+  }
+
   function renderAnglers() {
     anglersLayer.innerHTML = '';
     anglers.forEach(a => {
       const pos = SLOTS[a.slotIndex];
       const faceClass = pos.side === 'left' ? 'face-right' : 'face-left';
       const div = document.createElement('div');
-      div.className = `angler ${faceClass}` + (activeStrike && activeStrike.angler.name === a.name ? ' pulling' : '');
+      div.className = `angler ${faceClass}` + (isAnglerStriking(a.name) ? ' pulling' : '');
       div.style.left = pos.x + 'px';
       div.style.top = pos.y + 'px';
       div.style.zIndex = Math.round(pos.y);
@@ -1184,9 +1206,40 @@
     }).join('');
   }
 
+  function renderStrikesUI() {
+    strikesLayer.innerHTML = '';
+    activeStrikes.forEach(s => {
+      const pos = SLOTS[s.angler.slotIndex];
+      const clampedX = Math.max(76, Math.min(329, pos.x));
+      const clampedY = Math.max(160, pos.y - 28);
+      const pct = Math.min(100, (s.taps / s.target) * 100);
+
+      const panel = document.createElement('div');
+      panel.className = 'strike-panel' + (s.isLegendary ? ' legendary' : '');
+      panel.style.left = clampedX + 'px';
+      panel.style.top = clampedY + 'px';
+      panel.innerHTML = `
+        <h2>${s.isLegendary ? `👑 ${s.fish.name.toUpperCase()}!` : '🎣 AYO TARIK!'}</h2>
+        <p><b>${s.angler.name}</b></p>
+        <div class="progress-wrap">
+          <div class="progress-bar-fill" style="width:${pct}%"></div>
+        </div>
+        <div class="timer-text">${s.timeLeft}d | ${s.taps}/${s.target}</div>
+      `;
+      strikesLayer.appendChild(panel);
+    });
+  }
+
   function triggerStrike(specificAngler = null, customFish = null, isLegendary = false) {
-    if (activeStrike || anglers.length === 0) return;
-    const angler = specificAngler || anglers[Math.floor(Math.random() * anglers.length)];
+    if (activeStrikes.length >= MAX_STRIKES || anglers.length === 0) return;
+
+    const available = anglers.filter(a => !isAnglerStriking(a.name));
+    if (available.length === 0) return;
+
+    const angler = (specificAngler && !isAnglerStriking(specificAngler.name))
+      ? specificAngler
+      : available[Math.floor(Math.random() * available.length)];
+
     const weather = WEATHERS[weatherIdx].key;
     let fish = customFish;
     if (!fish) {
@@ -1201,61 +1254,48 @@
       }
     }
 
-    activeStrike = {
+    const strikeObj = {
+      id: Date.now() + Math.random(),
       angler,
       fish,
+      isLegendary,
       taps: 0,
       target: fish.target,
       timeLeft: isLegendary ? 12 : 10,
       startedAt: Date.now()
     };
 
-    strikeUserEl.textContent = angler.name;
-    strikeHeading.textContent = isLegendary
-      ? `👑 ${fish.name.toUpperCase()}! 👑`
-      : '🎣 AYO TARIK! 🎣';
-    strikePanel.classList.toggle('legendary', isLegendary);
-    strikePanel.style.display = 'block';
+    strikeObj.timerId = setInterval(() => {
+      strikeObj.timeLeft -= 1;
+      renderStrikesUI();
+      if (strikeObj.timeLeft <= 0) finishStrike(strikeObj, false);
+    }, 1000);
 
-    const pos = SLOTS[angler.slotIndex];
-    const clampedX = Math.max(84, Math.min(321, pos.x));
-    const clampedY = Math.max(155, pos.y - 30);
-    strikePanel.style.left = clampedX + 'px';
-    strikePanel.style.top = clampedY + 'px';
-
-    updateStrikeUI();
+    activeStrikes.push(strikeObj);
+    renderStrikesUI();
     renderAnglers();
     SFX.strike(isLegendary);
     speakText(`Ayo ${angler.name}, tarik ikannya!`);
-
-    activeStrike.timerId = setInterval(() => {
-      if (!activeStrike) return;
-      activeStrike.timeLeft -= 1;
-      updateStrikeUI();
-      if (activeStrike.timeLeft <= 0) finishStrike(false);
-    }, 1000);
   }
 
   function handleGift(username, giftName = 'Apresiasi', coinValue = 1, avatarUrl = '') {
-    const angler = addOrFocusAngler(username, avatarUrl, false);
-    showGiftBanner(`🎉 Terima kasih ${angler.name}!`);
+    const angler = addOrFocusAngler(username, avatarUrl, false) || anglers[0];
+    showGiftBanner(`🎉 Terima kasih ${username.slice(0, 7)}!`);
     SFX.gift();
-    speakText(`Terima kasih ${angler.name}!`);
+    speakText(`Terima kasih ${username.slice(0, 7)}!`);
     for (let i = 0; i < 6; i++) setTimeout(() => spawnFloatingIcon('✨'), i * 100);
 
-    if (activeStrike) {
+    const existingStrike = activeStrikes.find(s => s.angler.name.toLowerCase() === username.slice(0, 7).toLowerCase());
+    if (existingStrike) {
       const boostTaps = Math.max(2, Math.min(8, coinValue));
-      addTap(boostTaps);
+      addTap(boostTaps, username, username);
       return;
     }
 
-    if (coinValue >= 100) {
-      triggerStrike(angler, GIFT_FISH.legend, true);
-    } else if (coinValue >= 10) {
-      triggerStrike(angler, GIFT_FISH.epic, true);
-    } else {
-      const rareFish = GIFT_FISH.rare[Math.floor(Math.random() * GIFT_FISH.rare.length)];
-      triggerStrike(angler, rareFish, false);
+    if (activeStrikes.length < MAX_STRIKES && angler) {
+      if (coinValue >= 100) triggerStrike(angler, GIFT_FISH.legend, true);
+      else if (coinValue >= 10) triggerStrike(angler, GIFT_FISH.epic, true);
+      else triggerStrike(angler, GIFT_FISH.rare[Math.floor(Math.random() * GIFT_FISH.rare.length)], false);
     }
   }
 
@@ -1277,33 +1317,40 @@
     }
     addBossTap(Math.max(1, count));
 
-    if (!activeStrike) return;
-    if (now - activeStrike.startedAt < 200) return;
+    if (activeStrikes.length === 0) return;
 
-    // Cek kecocokan nama (nickname atau uniqueId) khusus pemilik tarikan
-    if (tapperName || tapperUid) {
-      const targetName = activeStrike.angler.name.toLowerCase();
-      const n1 = (tapperName || '').slice(0, 7).toLowerCase();
-      const n2 = (tapperUid || '').slice(0, 7).toLowerCase();
-      if (n1 !== targetName && n2 !== targetName) return;
+    // Jika tombol simulasi manual ditekan (tanpa nama), naikkan semua strike aktif
+    if (!tapperName && !tapperUid) {
+      const targets = [...activeStrikes];
+      targets.forEach(s => {
+        if (now - s.startedAt < 200) return;
+        s.taps += Math.max(1, count);
+        if (s.taps >= s.target) finishStrike(s, true);
+      });
+      renderStrikesUI();
+      return;
     }
 
-    const boosted = Math.max(1, count);
-    activeStrike.taps += boosted;
-    updateStrikeUI();
-    if (activeStrike.taps >= activeStrike.target) finishStrike(true);
+    const n1 = (tapperName || '').slice(0, 7).toLowerCase();
+    const n2 = (tapperUid || '').slice(0, 7).toLowerCase();
+    const match = activeStrikes.find(s => {
+      const t = s.angler.name.toLowerCase();
+      return t === n1 || t === n2;
+    });
+
+    if (!match || now - match.startedAt < 200) return;
+    match.taps += Math.max(1, count);
+    renderStrikesUI();
+    if (match.taps >= match.target) finishStrike(match, true);
   }
 
-  function updateStrikeUI() {
-    if (!activeStrike) return;
-    const pct = Math.min(100, (activeStrike.taps / activeStrike.target) * 100);
-    progressBar.style.width = pct + '%';
-    timerText.textContent = `${activeStrike.timeLeft}d | ${activeStrike.taps} / ${activeStrike.target} Tarikan`;
-  }
+  function finishStrike(strikeObj, success) {
+    const idx = activeStrikes.findIndex(s => s.id === strikeObj.id);
+    if (idx === -1) return;
+    clearInterval(strikeObj.timerId);
+    activeStrikes.splice(idx, 1);
 
-  function finishStrike(success) {
-    clearInterval(activeStrike.timerId);
-    const { angler, fish } = activeStrike;
+    const { angler, fish } = strikeObj;
     if (success) {
       if (fish.pts < 0) {
         angler.streak = 0;
@@ -1367,8 +1414,9 @@
       speakText(`Yah, ikannya lepas dari ${angler.name}`);
       showToast('💨', 'TALI PUTUS!', `${fish.name} lepas dari ${angler.name}`);
     }
-    activeStrike = null;
-    strikePanel.style.display = 'none';
+
+    rotateFromQueue();
+    renderStrikesUI();
     renderAnglers();
   }
 
@@ -1390,9 +1438,12 @@
     setTimeout(() => el.remove(), 800);
   }
 
+  // Picu strike baru hingga maksimal 3 bersamaan
   setInterval(() => {
-    if (!activeStrike && anglers.length > 0 && Math.random() < 0.9) triggerStrike();
-  }, 5000);
+    if (activeStrikes.length < MAX_STRIKES && anglers.length > 0 && Math.random() < 0.85) {
+      triggerStrike();
+    }
+  }, 4200);
 
   function drawLoop() {
     ctx.clearRect(0, 0, GAME_W, GAME_H);
@@ -1414,7 +1465,7 @@
 
     anglers.forEach(a => {
       const pos = SLOTS[a.slotIndex];
-      const isPulling = activeStrike && activeStrike.angler.name === a.name;
+      const isPulling = isAnglerStriking(a.name);
 
       const dx = CENTER_X - pos.x;
       const dy = CENTER_Y - pos.y;
@@ -1480,15 +1531,10 @@
           const user = nick || uid || 'Pemancing';
           const avatarUrl = u.profilePictureUrl || data.profilePictureUrl || '';
 
-          if (ev) {
-            lastEventLabel = ev + (data.likeCount ? ` (${data.likeCount})` : '');
-            updateDebugUI();
-          }
-
           if (ev === 'member') addOrFocusAngler(user, avatarUrl);
           if (ev === 'chat' || ev === 'comment') {
             addOrFocusAngler(user, avatarUrl);
-            if (activeStrike) addTap(2, nick, uid);
+            if (activeStrikes.length > 0) addTap(2, nick, uid);
           }
           if (
             ev.includes('like') ||
@@ -1577,7 +1623,7 @@
   }
 
   function triggerRandomChatter() {
-    if (activeStrike || anglers.length === 0) return;
+    if (activeStrikes.length > 0 || anglers.length === 0) return;
     const angler = anglers[Math.floor(Math.random() * anglers.length)];
     const kalimat = eventActive
       ? 'Woi! Event babon aktif, poin dua kali lipat!'
@@ -1592,6 +1638,7 @@
   });
   updateLeaderboard();
   updateBossBar();
+  updateDebugUI();
 </script>
 </body>
 </html>
