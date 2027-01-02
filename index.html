@@ -726,7 +726,6 @@
       speakText(w.line);
     }
   }
-  // Ganti cuaca tiap 90 detik
   setInterval(cycleWeather, 90000);
 
   // --- LOCALSTORAGE LEADERBOARD & REKOR ---
@@ -802,9 +801,7 @@
 
   setInterval(() => {
     roundTimeLeft -= 1;
-    if (roundTimeLeft <= 0) {
-      finishGalatamaRound();
-    }
+    if (roundTimeLeft <= 0) finishGalatamaRound();
     const m = String(Math.floor(roundTimeLeft / 60)).padStart(2, '0');
     const s = String(roundTimeLeft % 60).padStart(2, '0');
     roundBadge.textContent = `⏱️ Sesi: ${m}:${s}`;
@@ -1271,7 +1268,7 @@
   }
 
   let lastTapSfx = 0;
-  function addTap(count = 1, tapperName = null) {
+  function addTap(count = 1, tapperName = null, tapperUid = null) {
     const now = Date.now();
     if (now - lastTapSfx > 120) {
       spawnFloatingIcon(['🎣','✨','💧','🐟'][Math.floor(Math.random() * 4)]);
@@ -1283,10 +1280,12 @@
     if (!activeStrike) return;
     if (now - activeStrike.startedAt < 200) return;
 
-    // Hanya pemilik tarikan yang bisa menaikkan bar
-    if (tapperName) {
-      const cleanTapper = tapperName.slice(0, 7).toLowerCase();
-      if (cleanTapper !== activeStrike.angler.name.toLowerCase()) return;
+    // Cek kecocokan nama (nickname atau uniqueId) khusus pemilik tarikan
+    if (tapperName || tapperUid) {
+      const targetName = activeStrike.angler.name.toLowerCase();
+      const n1 = (tapperName || '').slice(0, 7).toLowerCase();
+      const n2 = (tapperUid || '').slice(0, 7).toLowerCase();
+      if (n1 !== targetName && n2 !== targetName) return;
     }
 
     const boosted = Math.max(1, count);
@@ -1475,8 +1474,11 @@
           const msg = JSON.parse(event.data);
           const data = msg.data || msg || {};
           const ev = (msg.event || msg.type || '').toLowerCase();
-          const user = data.nickname || data.uniqueId || 'Pemancing';
-          const avatarUrl = data.profilePictureUrl || '';
+          const u = data.user || data;
+          const nick = u.nickname || data.nickname || '';
+          const uid = u.uniqueId || data.uniqueId || '';
+          const user = nick || uid || 'Pemancing';
+          const avatarUrl = u.profilePictureUrl || data.profilePictureUrl || '';
 
           if (ev) {
             lastEventLabel = ev + (data.likeCount ? ` (${data.likeCount})` : '');
@@ -1486,7 +1488,7 @@
           if (ev === 'member') addOrFocusAngler(user, avatarUrl);
           if (ev === 'chat' || ev === 'comment') {
             addOrFocusAngler(user, avatarUrl);
-            if (activeStrike) addTap(2, user);
+            if (activeStrike) addTap(2, nick, uid);
           }
           if (
             ev.includes('like') ||
@@ -1495,7 +1497,7 @@
             Number(data.totalLikeCount) > 0
           ) {
             const count = Number(data.likeCount) || Number(data.likes) || 1;
-            addTap(Math.max(1, count), user);
+            addTap(Math.max(1, count), nick, uid);
           }
           if (ev === 'gift') {
             const coinTotal = (data.diamondCount || 1) * (data.repeatCount || 1);
